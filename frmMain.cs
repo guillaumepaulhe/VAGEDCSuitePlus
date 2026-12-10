@@ -131,6 +131,9 @@ namespace VAGSuite
             }
                 
             InitializeComponent();
+            // Window icon from the exe's own icon (ApplicationIcon = logo.ico), so the title bar matches it.
+            try { this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath); }
+            catch { }
             SetupExtraTuningButtons();
             try
             {
