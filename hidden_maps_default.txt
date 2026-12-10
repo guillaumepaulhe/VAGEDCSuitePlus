@@ -1,0 +1,241 @@
+(fakemap)
+AC Compressor water temperature switch-off limit line (klwWTab_KL)
+Acceleration limitation map (mrwBdn_KF)
+Air compressor switch-off time map - max (klwTMAX_KF)
+Air compressor switch-off time map - min (klwTMIN_KF)
+Air conditioning torque requirement map (mrwKLMD_KF)
+Air mass calculation air temp/pressure correction map
+Air temperature sensor linearization (anwLTF_KL)
+Airmass backup values map (arwLMVGWKF)
+Altitude dependent - EGR setpoint characteristic map (arwPSKORKL)
+Altitude dependent - Smoke turbo boost limit negative ramp (mrwTSADnKL)
+Altitude dependent - Smoke turbo boost limit positive ramp (mrwTSADpKL)
+Altitude dependent - SOI Pressure correction map selector (fnwSWAD_KL)
+Altitude dependent speed correction map (mrwBATM_KF)
+Ambient temperature sensor linearization map
+Ambient temperature water correction line (kmwWTkorKL)
+Analog/digital converter linearization map (anwTAD_KL)
+ARD Disturbance controller - Load impact detected lower limit (mrwARDDuKL)
+ARD Disturbance controller - Load impact detected upper limit (mrwARDDoKL)
+ARD Disturbance controller - Standard operation lower limit (mrwARDSuKL)
+ARD Disturbance controller - Standard operation upper limit (mrwARDSoKL)
+ARD drivers wish limiter line (mrwFFBgrKL)
+ARD limitation offset for limiting amount (mrwABegOKL)
+ARD Ramp rate load change - negative quantity trend
+ARD Ramp rate load change - positive quantity trend
+ASG-ECO Mode torque limiter (mrwBDB2_KL)
+Atmospheric pressure correction linearization map (ldwLDBdPKL)
+Atmospheric pressure linearization map (anwBRE_KL)
+BIP - Basic voltage linearization map (zmwBPGndKL)
+BIP - Fuel temperature correction curve (zmwBPKorKL)
+BIP Start-up max Battery voltage dependent line (zmwBPAnIKL)
+Boost control - cold start shutdown water characteristic map (ldwKSTWKL)
+Boost control - maximum positive deviation (ldwRMXpRKL)
+Boost correction basic setpoint map (ldwTWGRDKF)
+Boost correction by water temperature (ldwTW_KF)
+Boost intake manifold vacuum detection curve (mrwLDFU_KL)
+Boost pressure control OFF treshold line (ldwREG0WKL)
+Boost pressure control ON treshold line (ldwREG1KL)
+Boost pressure correction characteristic map (ldwTVPAKF)
+Boost shutdown freeze time curve (ldwVZAR_KL)
+Brake light switch linearization map (anwBRE_KL)
+Calculation of specific consuption (for CAN) (mrwKFVB_KF)
+CAN Desired engine speed map
+CAN relative cooling capacity characteristic curve (kuwTV_KL)
+Charged air overheat protection map
+Conversion filter characteristic map (mrwFVHFIKL)
+Coolant run-on time ambient temperature correction line (kuwNLF_KL)
+Coolant setpoint - Heating requirement maximum selection curve (kmwKOR5_KL)
+Coolant setpoint - No climatronic correction characteristic map (kmwKOR4_KL)
+Coolant setpoint Oil temperature correction curve (kmwKOR3_KL)
+Cooler refrigerant pressure characteristic line (kuwKVM_KL)
+Cooler run-on characteristic map - Electic operated fan
+Cooler run-on characteristic map - Water operated fan
+Cooler setpoint correction map 2 (kmwKOR2_KF)
+Cooler temperature characteristic field (kmwLTKOR_KF)
+Cooling fan - Electric minimum speed
+Cooling fan - Hydraulic minimum speed
+Cooling fan demand map
+Cooling fan speed correction curve (kuwANKORKL)
+Cooling water heating characteristic map (khwKHTL_KL)
+CVT Transmission drag torque limitation map
+CVT Water temperature characteristic curve (mrwCWTFKOR)
+Cylinder head water temperature sensor linearization (anwWTF_KL)
+Deactivation of drag torque limitation due to red thrust monitor (mrwRSch_KL)
+Delay - EGR start time after startup (anwANSTWKL)
+Delay - Starting IQ after startup (mrwSTMFRKL)
+Desired speed message to transmission via CAN (mrwBCV_KF)
+Digital/analog Temperature correction map (anwUTF_KL)
+EGR Air linearization map (arwLMBLIKL)
+EGR aroREG_1 - Linearization map 1
+EGR aroREG_1 - Linearization map 2
+EGR Basic-Control for actuator 2 map
+EGR Basic-Setpoint map (VP44)
+EGR control small-quantity off characteristic line (arwREG0KL)
+EGR control small-quantity on characteristic line (arwREG1KL)
+EGR Engine temp correction - map
+EGR Engine temp correction - Target-value map (VP44)
+EGR Motor temperature correction characteristic curve (arwMEKORKL)
+EGR Motor temperature correction pre-injection (VP44) path line (arwVEKORKL)
+EGR overrun shutdown upper treshold curve (arwREGSBN)
+EGR Pressure correction map
+EGR PWM Basic Map (arwSTTVKF)
+EGR Shutdown timed treshold map (arwMEAB2KL)
+EGR shutdown treshold - lower hysteresis
+EGR shutdown treshold - upper hysteresis
+EGR- Engine temperature dependend drop map
+Electric cooling fan basic speed map (kuwElGRDKF)
+Electric fan speed characterization curve (kuwElLFTKL)
+Engine Oil soot level map
+Engine Oil thermal load map (siwOEL_tKF)
+Engine temp dependent - Idle speed maximum revolutions after start count curve (mrwWTUMDKL)
+Engine temp dependent - Starter motor after-time disengagement engine speed characteristic map (mrwSTNO_KL)
+Engine temp dependent - Starter motor disengagement engine speed characteristic map (mrwSTNB_KL)
+Engine temperature-dependent idle start speed curve (mrwLLW_KL)
+Engine-off command delay time characteristic map (khwUTF_KL)
+Fuel tank inlet temp overheat protection map (mrwBTT_KF)
+Fuel temperature correction curve (zmwMKorKL)
+Fuel Temperature overheating protection map (mrwBKT_KF)
+Fuel temperature sensor linearization (anwKTF_KL)
+Gate array response (edwGAR_KL)
+Generator load torque loss map (mrwDFMD_KF)
+Glow intermediate glowing state time line (gswGS_T1ZG)
+Glowplug control - glow period time in area 1 (gswGS_t1KL)
+Glowplug control - Indicator glow period (gswGAZ_KL)
+Grid table for corrected airmass mroM_LK (mrwLKstzv)
+Grid table for duration quantity fnoM_E (fnwMEstzv)
+Grid table for speed input dzmNmit (fnwDZstzv)
+Grid table for speed input dzmNmit (mrwDZstzv)
+Grid table for water temperaure fnmWTF (fnwWTstzv)
+Heating linearization map (anwHZA_KL)
+Hydraulic cooling fan basic speed map (kuwHyGRDKF)
+Hydraulic fan speed normalization map (kuwHyLFTKF)
+IAT dependent - Boost correction (ldwTVTLKL)
+IAT dependent - Injection correction (ldwTLUEKL)
+IAT dependent - Smoke/Boost correction (mrwTSTLKL)
+Injection advance at start map 00
+Injection advance at start map 01
+Injection advance at start map 02
+Injection advance at start map 03
+Injection correction map (Air Temperature) 00
+Injection correction map (Air Temperature) 01
+Injection correction map (Air Temperature) 02
+Injection correction map (Air Temperature) 03
+Injection correction map (Air temperature) selector (fnwSWLT_KL)
+Injection correction map (Height) 00
+Injection correction map (Height) 01
+Injection correction map (Height) 02
+Injection correction map (Height) 03
+Injection correction map (Height) 04
+Injection correction map (Height) 05
+Injection dynamic advance map 00
+Injection dynamic advance map 01
+Injection dynamic advance map 02
+Injection dynamic advance map 03
+Injection dynamic advance map 04
+Injector dynamic advance selector map (fnwSWDY_KL)
+Intake manifold temperature sensor linearization (anwSTF_KL)
+Kienzle tachograph route factor characteristic curve (fgwSF_KL)
+Limit of overboost protection (zmwVEPLSKF)
+Limiter Pre injection ramp-slope by water temperature (mrwVEBsLKL)
+Limiter Smoke map selector (mrwBRA_KL)
+Load impact detection speed/gear map - Negative
+Load impact detection speed/gear map - Positive
+Load-dependend pre control cooling will map 2 (kuwSOLL2KF)
+Map - Boost intake manifold vacuum state cancellation curve (mrwLDFO_KL)
+Map - Boundary acceleration limited quantity curve (mrwBdnN_KL)
+Map - Minimum IQ control lower treshold (zmwMEmi0KL)
+Map - Minimum IQ control upper treshold (zmwMEmi1KL)
+Map - time for delayed shutdown (arwTi_abKL)
+Map :3 x 4 IDs: X 49612 Y 49776 Xr 193 Yr 194 Len 24 XaM -1044389056 YaM -1033643776
+Map :5 x 4 IDs: X 49564 Y 60462 Xr 193 Yr 236 Len 40 XaM -1047534016 YaM -333497056
+Map- ARD shaper gradient bandwidth negative trend - negative offset (mrwFNoU_KL)
+Map- ARD shaper gradient bandwidth negative trend - positive offset (mrwFNoO_KL)
+Map- ARD shaper gradient bandwidth positive trend - negative offset (mrwFPoU_KL)
+Map- ARD shaper gradient bandwidth positive trend - positive offset (mrwFPoO_KL)
+Map- Boost shutdown freezing time characteristic (ldwVZDZ_KL)
+Map- Cooler water temp speed correction line (kuwKOR1_KL)
+Map- EGR cooler bypass switch-off line (arwERGnAus)
+Map- EGR cooler bypass switch-on line (arwERGnEin)
+Measurement Blocks 190-199 values
+Motor mount contol duty cycle (mlwTW_KF)
+mrw Map -  Injected Fuel Volume Correction at 100°C (mrwKTB_KF)
+mrw Map - AG4 Transmission downshift map (mrwM_ER_KF)
+mrw Map - AG4 Transmission upshift map (mrwM_EH_KF)
+Oil level treshold map (mrwOELNiKF)
+Oil temperature correction line for overrun (kuwNLOELKL)
+Oil temperature overheat protection map (mrwBOEL_KF)
+Oil temperature sensor linearization map (anwOTF_KL)
+Oil temperature subst. value curve (anwO_LUrKL)
+Oil temperature subst. value curve (anwO_VBtKL)
+Overboost debouncing limit (zmwVETSuKF)
+Parallel control air quantity correction curve (arwMLTVKL)
+Parallel control engine altitude correction map
+Parallel control engine temperature correction map
+Pedal position linearization map (mrwADR_KL)
+Permissible heating time map (mrwWTF_KL)
+PGS linearization (not active) (anwPGS_KL)
+Pressure - EGR Setpoint height correction (arwPAKORKL)
+Pressure - Injection advance at start map selector (fnwSWST_KL)
+Radiator after-run pump time (kuwNLGRDKF)
+Radiator fan-caster correction map (kuwNLKORKF)
+Radiator fan-caster correction map 2 (kuwNLKORK2)
+Refrigerant pressure linearization map (anwKMD_KL)
+Relative cooling requirement control map (kuwSTEU_KF)
+Relative dynamic cooling requirement will map 4 (kuwSOLL4KF)
+RME Fuel IQ correction line (arwRME_KL)
+RME Sensor linearization map (anwRME_KL)
+Selector for start of injection map (fnwSWGK_KL)
+Setpoint temperature difference will map 3 (kuwSOLL3KF)
+Smoke/boost pressure compensation map (mrwKFPkorr)
+Smooth-running controler LRR limiting amount characteristic (mrwLRR_BGR)
+Speed dependent - Heating generator off treshold line (khwKH_ABKL)
+Speed dependent - Heating generator on treshold line (khwKH_ZUKL)
+Speed dependent - IQ limit in case of error (mrwBEM_KL)
+Speed dependent - Quantity limit treshold with active VE (mrwBMVE_KL)
+Speed dependent - Ratiometric processing memory factor HFM5 line (anwGFH51KL)
+Start of delivery ATM pressure correction map (fnwSWSN_KF)
+Start of delivery turn swell map 00 (fnwUMDR_KF / fnwUMRMEKF)
+Start of delivery turn swell map 01 (fnwUMDR_KF / fnwUMRMEKF)
+Starting torque quantity characterization (mrwANFAHKL)
+Target idle speed map (mrwWTAD_KF)
+Torque limiter - Min map
+Torque limiter - Min map PI
+Torque moment driving behavior map (mrwFGFVHKF)
+Twisted camshaft torsion correction angle map (zmwNWkoKL)
+VCDS Diagnostic IQ Display offset
+VCDS Diagnostic IQ Limit 1
+VCDS Diagnostic IQ Limit 10
+VCDS Diagnostic IQ Limit 2
+VCDS Diagnostic IQ Limit 3
+VCDS Diagnostic IQ Limit 4
+VCDS Diagnostic IQ Limit 5
+VCDS Diagnostic IQ Limit 6
+VCDS Diagnostic IQ Limit 7
+VCDS Diagnostic IQ Limit 8
+VCDS Diagnostic IQ Limit 9
+VCDS Diagnostic MAF Display offset
+VCDS Diagnostic MAF Limit 1
+VCDS Diagnostic MAF Limit 2
+VCDS Diagnostic MAP Display offset
+VCDS Diagnostic MAP Limit 1
+VCDS Diagnostic MAP Limit 2
+VCDS Diagnostic MAP Limit 3
+VCDS Diagnostic Torque Display offset
+VCDS Diagnostic Torque Limit
+Voltage linearization map - battery (not active) (anwUBAT_KL)
+Voltage linearization map - reference (not active) (anwREF_KL)
+Water control duty cycle map (kmwSTEU_KF)
+Water critical temperature basic map
+Water heat dissipation map (kmw_ThHzKL)
+Water heat map based on combustion (kmw_ThMeKL)
+Water overheat protection map
+Water temp dependent -  LLR-Integrator initial value characteristic line (mrwSTINILL)
+Water temp dependent - Maximum deviation factor b/w internal/external transmission (mrwFVHGDKL)
+Water temp full load increase correction map (mrwBPL_KF)
+Water temperature basic setpoint - cooler basic map (kuwGRD_KF)
+Water temperature basic setpoint - target will map 1 (kuwSOLL1KF)
+Water temperature compensation map (anwWTFkoKF)
+Water temperature dependent load IQ increase
+Water temperature sensor linearization map
+Weighting torque correction map (mrwKFTkorr)

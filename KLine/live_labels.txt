@@ -1,0 +1,69 @@
+# Live logger channel names: "ggg.n name" (group, value index from 1). '#' starts a comment.
+# Source: VCDS label file C:\Ross-Tech\VCDS\Labels\038-906-019-ASZ.lbl (= -AVF.lbl, AVF/AWX 130 hp),
+# checked against VCDS logs of 038 906 019 ECUs (LA, CJ, EP, HJ, NF). That file has no label for
+# groups 14, 17 and 19-23 (none of the 038-906-019 label files does): they keep plain "ggg.n" names.
+# Fast group 96 channels named "gX.Y" in the vars file get the label of group X value Y, marked "raw".
+001.1 Engine speed
+001.2 Injected quantity
+001.3 Spec. inj. duration
+001.4 Coolant temp
+002.1 Engine speed
+002.2 Throttle pos
+002.3 Operating cond/AC
+002.4 Coolant temp
+003.1 Engine speed
+003.2 MAF specified
+003.3 MAF actual
+003.4 EGR duty cycle
+004.1 Engine speed
+004.2 Spec start of inj.
+004.3 Spec inj. duration
+004.4 Synchro. angle
+005.1 Engine speed
+005.2 Start inj. quantity
+005.3 Start synchro.
+005.4 Coolant temp
+006.1 Vehicle speed
+006.2 Brake pedal
+006.3 Cruise control
+006.4 Cruise system
+007.1 Fuel temp
+007.2 Fuel cooling state
+007.3 Intake air temp
+007.4 Coolant temp
+008.1 Engine speed
+008.2 IQ driver's req
+008.3 IQ via rpm (torque)
+008.4 IQ via MAF
+009.1 Engine speed
+009.2 Injection quantity
+009.3 Inj. limit (a/t shift)
+009.4 Max IQ
+010.1 MAF
+010.2 Atmos. pressure
+010.3 Intake air press.
+010.4 Throttle
+011.1 Engine speed
+011.2 Spec. intake press.
+011.3 Actual intake press.
+011.4 N75 duty cycle
+012.1 Glow status
+012.2 Pre-glow period
+012.3 Supply voltage
+012.4 Coolant temp
+013.1 Idle smooth run cyl 1
+013.2 Idle smooth run cyl 2
+013.3 Idle smooth run cyl 3
+013.4 Idle smooth run cyl 4
+015.1 Engine speed
+015.2 Inj. qty actual
+015.3 Fuel consumption
+015.4 Inj. qty requested
+016.1 Generator loading
+016.2 Aux. heat
+016.3 Activation
+016.4 Voltage supply
+018.1 PD valve status cyl 1
+018.2 PD valve status cyl 2
+018.3 PD valve status cyl 3
+018.4 PD valve status cyl 4

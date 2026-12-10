@@ -1,0 +1,10 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- lc.exe (licenses.licx) and al.exe (nl satellite resources) are not installed: skip both. -->
+  <Target Name="CompileLicxFiles" />
+  <Target Name="GenerateSatelliteAssemblies" />
+  <Target Name="DropSatellites" BeforeTargets="CopyFilesToOutputDirectory">
+    <ItemGroup>
+      <IntermediateSatelliteAssembliesWithTargetPath Remove="@(IntermediateSatelliteAssembliesWithTargetPath)" />
+    </ItemGroup>
+  </Target>
+</Project>

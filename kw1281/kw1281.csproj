@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+		<RootNamespace>BitFab.KW1281Test</RootNamespace>
+		<LangVersion>latest</LangVersion>
+		<AssemblyVersion>1.0.10.0</AssemblyVersion>
+		<FileVersion>1.0.10.0</FileVersion>
+		<Version>1.0.10</Version>
+		<Copyright>Copyright © 2026 Greg Menounos</Copyright>
+		<DebugType>embedded</DebugType>
+		<DebugSymbols>true</DebugSymbols>
+		<Authors>Greg Menounos</Authors>
+		<Company>BitFab</Company>
+		<PackageProjectUrl>https://github.com/gmenounos/kw1281test</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/gmenounos/kw1281test</RepositoryUrl>
+		<TrimMode>link</TrimMode>
+		<PublishTrimmed>true</PublishTrimmed>
+		<SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+		<Nullable>enable</Nullable>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<InternalsVisibleTo>BitFab.KW1281Test.Tests</InternalsVisibleTo>
+		<PublishSingleFile>true</PublishSingleFile>
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<SelfContained>true</SelfContained>
+		<PublishReadyToRun>false</PublishReadyToRun>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="GitHub\**" />
+		<Compile Remove="Tests\**" />
+		<EmbeddedResource Remove="GitHub\**" />
+		<EmbeddedResource Remove="Tests\**" />
+		<None Remove="GitHub\**" />
+		<None Remove="Tests\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="EDC15\Loader-EEPROM.bin" />
+		<EmbeddedResource Include="EDC15\Loader-sector-erase.bin" />
+		<EmbeddedResource Include="EDC15\Loader-flash.bin" />
+		<EmbeddedResource Include="EDC15\Loader-boot-stage1.bin" />
+		<EmbeddedResource Include="EDC15\Loader-boot-monitor.bin" />
+		<EmbeddedResource Include="EDC15\Loader-boot-flash.bin" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.IO.Ports" Version="11.0.0" />
+	</ItemGroup>
+
+</Project>

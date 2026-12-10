@@ -1,0 +1,18 @@
+# VAGEDCSuite+ : fast group 96, 13 mots RAM lus en un bloc par le live logger.
+# adresse(hex) w|b nom | unite | facteur offset   -- w = mot (16 bits, adresse paire), b = octet.
+# Groupe unique [96], un bloc de 29 octets. Ne pas lire 96 avec VCDS sur un ECU patche.
+# Valide au banc vs VCDS : g1.3 g1.4 g4.4 g7.1 g7.3 g11.2 g11.3 g11.4. A confirmer moteur tournant : g1.1 (regime), g6.1 (vitesse).
+[96]
+F94A w g1.1 type0x01 id0x0F10 | /min | 1.008 0   # k=480 off=0
+C5E6 w g1.3 type0x22 id0x0F57 | degKW | 0.02346 0   # k=460 off=128
+C5BE w g4.2 type0x04 id0x0F56 | degBTDC | -0.023839 79.05   # k=769 off=-128
+C5A4 w Injected quantity (final) | mg/str | 0.009953125 0   # quantite des cartes de duree (copie de C4BE, 0x0C6ECE, apres le crochet NLS) ; echelle supposee = F944
+C1B8 w g2.2 type0x21 id0x0F60 | % | 0.01 0   # k=255 off=0
+C034 w g11.2 type0x12 id0x0F42 | mbar | 0.9996 0   # k=980 off=0
+C032 w g11.3 type0x08 id0x000B | mbar | 1.00269 0   # k=857 off=0
+C57E w g11.4 type0x17 id0x0ED1 | % | 0.009960937 0   # k=250 off=0
+C270 w g6.1 type0x07 id0x0F08 | km/h | 0.01 0   # k=100 off=0
+C19E w g1.4 type0x05 id0x0F00 | degC | 0.10062 -274.5   # k=1118 off=-205
+D92C w g4.4 type0x22 id0x2F50 | degKW | 0.0253 0   # k=460 off=128
+C1AE w g7.1 type0x05 id0x0F02 | degC | 0.10062 -274.5   # k=1118 off=-205
+C19C w g7.3 type0x05 id0x0F01 | degC | 0.10062 -274.5   # k=1118 off=-205
