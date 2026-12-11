@@ -106,6 +106,7 @@ namespace VAGSuite
             this.checkEdit31 = new DevExpress.XtraEditors.CheckEdit();
             this.checkEdit6 = new DevExpress.XtraEditors.CheckEdit();
             this.checkEdit3 = new DevExpress.XtraEditors.CheckEdit();
+            this.checkEditUpdates = new DevExpress.XtraEditors.CheckEdit();
             this.simpleButton1 = new DevExpress.XtraEditors.SimpleButton();
             this.simpleButton2 = new DevExpress.XtraEditors.SimpleButton();
             this.checkEdit17 = new DevExpress.XtraEditors.CheckEdit();
@@ -132,6 +133,7 @@ namespace VAGSuite
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit31.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit6.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit3.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.checkEditUpdates.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit17.Properties)).BeginInit();
             this.SuspendLayout();
             // 
@@ -407,6 +409,7 @@ namespace VAGSuite
             this.groupControl2.Controls.Add(this.checkEdit31);
             this.groupControl2.Controls.Add(this.checkEdit6);
             this.groupControl2.Controls.Add(this.checkEdit3);
+            this.groupControl2.Controls.Add(this.checkEditUpdates);
             this.groupControl2.Location = new System.Drawing.Point(10, 203);
             this.groupControl2.Name = "groupControl2";
             this.groupControl2.Size = new System.Drawing.Size(704, 92);
@@ -481,6 +484,15 @@ namespace VAGSuite
             superToolTip16.Items.Add(toolTipItem16);
             this.checkEdit3.SuperTip = superToolTip16;
             this.checkEdit3.TabIndex = 2;
+            // 
+            // checkEditUpdates
+            // 
+            this.checkEditUpdates.Location = new System.Drawing.Point(245, 32);
+            this.checkEditUpdates.Name = "checkEditUpdates";
+            this.checkEditUpdates.Properties.Caption = "Check for updates at startup";
+            this.checkEditUpdates.Size = new System.Drawing.Size(212, 19);
+            this.checkEditUpdates.ToolTip = "Once a day at startup, look for a newer release on GitHub";
+            this.checkEditUpdates.TabIndex = 3;
             // 
             // simpleButton1
             // 
@@ -563,6 +575,7 @@ namespace VAGSuite
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit31.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit6.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit3.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.checkEditUpdates.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.checkEdit17.Properties)).EndInit();
             this.ResumeLayout(false);
 
@@ -577,6 +590,7 @@ namespace VAGSuite
         private DevExpress.XtraEditors.CheckEdit checkEdit1;
         private DevExpress.XtraEditors.CheckEdit checkEdit2;
         private DevExpress.XtraEditors.CheckEdit checkEdit3;
+        private DevExpress.XtraEditors.CheckEdit checkEditUpdates;
         private DevExpress.XtraEditors.CheckEdit checkEdit4;
         private DevExpress.XtraEditors.CheckEdit checkEdit5;
         private DevExpress.XtraEditors.CheckEdit checkEdit7;

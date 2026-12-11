@@ -63,6 +63,9 @@
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
     <Reference Include="System.Design" />
+    <Reference Include="System.Web.Extensions">
+      <RequiredTargetFramework>3.5</RequiredTargetFramework>
+    </Reference>
     <Reference Include="System.Xml.Linq">
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
@@ -360,11 +363,8 @@
     <Compile Include="frmTransactionLog.designer.cs">
       <DependentUpon>frmTransactionLog.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmUpdateAvailable.cs">
+    <Compile Include="frmUpdate.cs">
       <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="frmUpdateAvailable.designer.cs">
-      <DependentUpon>frmUpdateAvailable.cs</DependentUpon>
     </Compile>
     <Compile Include="HexViewer.cs">
       <SubType>UserControl</SubType>
@@ -381,7 +381,7 @@
       <DependentUpon>MapViewerEx.cs</DependentUpon>
     </Compile>
     <Compile Include="MSA15_checksum.cs" />
-    <Compile Include="msiupdater.cs" />
+    <Compile Include="GitHubUpdater.cs" />
     <Compile Include="PartnumberCollection.cs" />
     <Compile Include="partNumberConverter.cs" />
     <Compile Include="PerformanceResults.cs" />
@@ -499,9 +499,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmTransactionLog.resx">
       <DependentUpon>frmTransactionLog.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmUpdateAvailable.resx">
-      <DependentUpon>frmUpdateAvailable.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="HexViewer.nl.resx">
       <DependentUpon>HexViewer.cs</DependentUpon>

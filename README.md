@@ -4,7 +4,11 @@ An improved version of **VAGEDCSuite** for **Bosch EDC15P** ECUs (VAG 1.9 / 2.0 
 editor, plus live K-line logging, ECU flashing and extra tuning tools — see
 [Added over stock VAGEDCSuite](#added-over-stock-vagedcsuite).
 
-📥 **[Download the latest release](https://github.com/guillaumepaulhe/VAGEDCSuitePlus/releases/latest)**
+📥 **[Download the latest release](https://github.com/guillaumepaulhe/VAGEDCSuitePlus/releases/latest)**:
+`VAGEDCSuitePlus-Setup-*.exe` installs it for your Windows user (no administrator rights needed) and
+keeps it up to date: at startup (once a day, can be turned off in Settings) or with **Check for
+updates**, it offers new releases and installs them in one click. The `.zip` is a portable copy.
+It needs the .NET Framework 3.5 (the installer offers to enable it).
 
 ![VAGEDCSuite+ — map editor and live group-96 dashboard](docs/screenshot.png)
 
@@ -81,6 +85,11 @@ This compiles `VAGSuite.exe` into `bin\Release\` (third-party DLLs are in `lib\`
 bundled `kw1281` tool (the `kw1281\` folder) next to it as `kw1281.exe`. The license compiler and the
 localized satellite assemblies are skipped (only the Build Tools are required, not the full .NET
 Framework SDK).
+
+`.\installer\build-installer.ps1` then builds the installer (`dist\VAGEDCSuitePlus-Setup-*.exe`) with
+[Inno Setup](https://jrsoftware.org/isinfo.php) 6 or 7. Release builds are made by
+`.github/workflows/release.yml`, which stamps the release version into `VAGSuite.exe`
+(`build.ps1 -Version`) so the updater can compare it with the latest GitHub release.
 
 ## Credits & license
 

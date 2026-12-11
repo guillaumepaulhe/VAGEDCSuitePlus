@@ -283,6 +283,44 @@ namespace VAGSuite
             }
         }
 
+        // GitHub release updates (GitHubUpdater): check at startup, at most once a day, unless skipped.
+        private bool m_AutoCheckForUpdates = true;
+
+        public bool AutoCheckForUpdates
+        {
+            get { return m_AutoCheckForUpdates; }
+            set
+            {
+                m_AutoCheckForUpdates = value;
+                SaveRegistrySetting("AutoCheckForUpdates", m_AutoCheckForUpdates);
+            }
+        }
+
+        private string m_SkippedUpdateVersion = "";
+
+        /// <summary>The release version the user chose to skip: the startup check ignores it (not newer ones).</summary>
+        public string SkippedUpdateVersion
+        {
+            get { return m_SkippedUpdateVersion; }
+            set
+            {
+                m_SkippedUpdateVersion = value ?? "";
+                SaveRegistrySetting("SkippedUpdateVersion", m_SkippedUpdateVersion);
+            }
+        }
+
+        private DateTime m_LastUpdateCheck = DateTime.MinValue;
+
+        public DateTime LastUpdateCheck
+        {
+            get { return m_LastUpdateCheck; }
+            set
+            {
+                m_LastUpdateCheck = value;
+                SaveRegistrySetting("LastUpdateCheck", m_LastUpdateCheck.ToUniversalTime().Ticks.ToString());
+            }
+        }
+
         private bool m_AutoChecksum = true;
 
         public bool AutoChecksum
@@ -415,6 +453,7 @@ namespace VAGSuite
                 saveSettings.SetValue("LastFilename", m_lastfilename);
                 saveSettings.SetValue("ShowRedWhite", m_ShowRedWhite);
                 saveSettings.SetValue("AutoChecksum", m_AutoChecksum);
+                saveSettings.SetValue("AutoCheckForUpdates", m_AutoCheckForUpdates);
                 saveSettings.SetValue("ShowAddressesInHex", m_ShowAddressesInHex);
                 saveSettings.SetValue("ShowGraphs", m_ShowGraphs);
                 saveSettings.SetValue("AutoSizeNewWindows", m_AutoSizeNewWindows);
@@ -474,6 +513,18 @@ namespace VAGSuite
                             else if (a == "LastFilename")
                             {
                                 m_lastfilename = Settings.GetValue(a).ToString();
+                            }
+                            else if (a == "AutoCheckForUpdates")
+                            {
+                                m_AutoCheckForUpdates = Convert.ToBoolean(Settings.GetValue(a).ToString());
+                            }
+                            else if (a == "SkippedUpdateVersion")
+                            {
+                                m_SkippedUpdateVersion = Settings.GetValue(a).ToString();
+                            }
+                            else if (a == "LastUpdateCheck")
+                            {
+                                m_LastUpdateCheck = new DateTime(Convert.ToInt64(Settings.GetValue(a).ToString()), DateTimeKind.Utc).ToLocalTime();
                             }
                             else if (a == "AutoChecksum")
                             {

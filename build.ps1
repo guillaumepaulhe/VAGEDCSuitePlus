@@ -9,7 +9,11 @@
 # https://github.com/gmenounos/kw1281test, .NET 11 SDK) next to VAGSuite.exe as kw1281.exe, for
 # Tools > ECU read / write. It is only republished when its sources are newer than the exe
 # (-ForceKw1281test: always).
-param([switch]$ForceKw1281test)
+# -Version (release workflow): the version stamped into VAGSuite.exe, e.g. 2026.12.11.5 for release
+# v2026.12.11.5 (file version, and product version unless -ProductVersion is given, e.g. a PR tag).
+# GitHubUpdater compares it with the GitHub releases. Without it the exe keeps the 1.0.0-dev of
+# Properties\AssemblyInfo.cs, which is only patched during the build and then restored.
+param([switch]$ForceKw1281test, [string]$Version, [string]$ProductVersion)
 
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
@@ -18,8 +22,25 @@ if (-not $msbuild) { Write-Error 'MSBuild not found (Visual Studio 2022 Build To
 $refs = Join-Path $PSScriptRoot 'lib'
 
 $skip = Join-Path $PSScriptRoot 'build-skip-sdk-tools.targets'
-& $msbuild (Join-Path $PSScriptRoot 'VAGSuite.csproj') /nologo /v:m /p:Configuration=Release "/p:ReferencePath=$refs" "/p:CustomAfterMicrosoftCommonTargets=$skip"
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$asmInfo = Join-Path $PSScriptRoot 'Properties\AssemblyInfo.cs'
+$asmInfoText = $null
+if ($Version) {
+    $Version = ([version]$Version).ToString()   # 2026.12.01.5 -> 2026.12.1.5
+    if (-not $ProductVersion) { $ProductVersion = $Version }
+    $asmInfoText = [IO.File]::ReadAllText($asmInfo)
+    $stamped = $asmInfoText -replace 'AssemblyFileVersion\("[^"]*"\)', "AssemblyFileVersion(`"$Version`")" `
+                            -replace 'AssemblyInformationalVersion\("[^"]*"\)', "AssemblyInformationalVersion(`"$ProductVersion`")"
+    [IO.File]::WriteAllText($asmInfo, $stamped, (New-Object Text.UTF8Encoding $true))
+    Write-Host "Version $Version ($ProductVersion)"
+}
+try {
+    & $msbuild (Join-Path $PSScriptRoot 'VAGSuite.csproj') /nologo /v:m /p:Configuration=Release "/p:ReferencePath=$refs" "/p:CustomAfterMicrosoftCommonTargets=$skip"
+    $buildExit = $LASTEXITCODE
+}
+finally {
+    if ($null -ne $asmInfoText) { [IO.File]::WriteAllText($asmInfo, $asmInfoText, (New-Object Text.UTF8Encoding $true)) }
+}
+if ($buildExit -ne 0) { exit $buildExit }
 
 $kwDir = Join-Path $PSScriptRoot 'kw1281'
 $kwExe = Join-Path $PSScriptRoot 'bin\Release\kw1281.exe'

@@ -114,7 +114,7 @@ namespace VAGSuite
     public partial class frmMain : DevExpress.XtraEditors.XtraForm
     {
         private AppSettings m_appSettings;
-        private msiupdater m_msiUpdater;
+        private volatile bool m_updateCheckRunning;
         public DelegateStartReleaseNotePanel m_DelegateStartReleaseNotePanel;
         private frmSplash splash;
         public frmMain()
@@ -1842,6 +1842,7 @@ namespace VAGSuite
             set.AutoSizeNewWindows = m_appSettings.AutoSizeNewWindows;
             set.AutoSizeColumnsInViewer = m_appSettings.AutoSizeColumnsInWindows;
             set.AutoUpdateChecksum = m_appSettings.AutoChecksum;
+            set.AutoCheckForUpdates = m_appSettings.AutoCheckForUpdates;
             set.ShowAddressesInHex = m_appSettings.ShowAddressesInHex;
             set.ShowGraphsInMapViewer = m_appSettings.ShowGraphs;
             set.UseRedAndWhiteMaps = m_appSettings.ShowRedWhite;
@@ -1867,6 +1868,7 @@ namespace VAGSuite
                 m_appSettings.AutoSizeNewWindows = set.AutoSizeNewWindows;
                 m_appSettings.AutoSizeColumnsInWindows = set.AutoSizeColumnsInViewer;
                 m_appSettings.AutoChecksum = set.AutoUpdateChecksum;
+                m_appSettings.AutoCheckForUpdates = set.AutoCheckForUpdates;
                 m_appSettings.ShowAddressesInHex = set.ShowAddressesInHex;
                 m_appSettings.ShowGraphs = set.ShowGraphsInMapViewer;
                 m_appSettings.ShowRedWhite = set.UseRedAndWhiteMaps;
@@ -2065,8 +2067,70 @@ namespace VAGSuite
 
         private void btnCheckForUpdates_ItemClick(object sender, ItemClickEventArgs e)
         {
-            System.Windows.Forms.MessageBox.Show(this, "VAGEDCSuite+ does not auto-update. Get new versions from its releases page.",
-                "Check for updates", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+            CheckForUpdates(true);
+        }
+
+        /// <summary>
+        /// Looks for a newer GitHub release on a background thread (GitHubUpdater) and offers it.
+        /// manual: from the ribbon button: also reports "up to date" and errors, and ignores the
+        /// skipped version. Otherwise (startup) it stays silent unless there is an update to offer.
+        /// </summary>
+        private void CheckForUpdates(bool manual)
+        {
+            if (m_updateCheckRunning) return;
+            m_updateCheckRunning = true;
+            if (manual) SetStatusText("Checking for updates...");
+            System.Threading.Thread t = new System.Threading.Thread(delegate()
+            {
+                UpdateInfo info = null;
+                Exception error = null;
+                try { info = GitHubUpdater.CheckForUpdate(); }
+                catch (Exception ex) { error = ex; }
+                try
+                {
+                    this.BeginInvoke(new MethodInvoker(delegate { UpdateCheckFinished(manual, info, error); }));
+                }
+                catch (Exception) { m_updateCheckRunning = false; }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        private void UpdateCheckFinished(bool manual, UpdateInfo info, Exception error)
+        {
+            m_updateCheckRunning = false;
+            if (this.IsDisposed) return;
+            if (error == null) m_appSettings.LastUpdateCheck = DateTime.Now;
+
+            if (error != null)
+            {
+                SetStatusText("");
+                if (manual)
+                    DevExpress.XtraEditors.XtraMessageBox.Show(this, "Could not check for updates:\n\n" + error.Message, "Check for updates",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (info == null)
+            {
+                SetStatusText(manual ? "VAGEDCSuite+ is up to date." : "");
+                if (manual)
+                    DevExpress.XtraEditors.XtraMessageBox.Show(this, "VAGEDCSuite+ " + System.Windows.Forms.Application.ProductVersion + " is up to date.",
+                        "Check for updates", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (!manual && info.Version.ToString() == m_appSettings.SkippedUpdateVersion) return;
+
+            SetStatusText("VAGEDCSuite+ " + info.Version + " is available.");
+            using (frmUpdate dlg = new frmUpdate(info))
+            {
+                DialogResult res = dlg.ShowDialog(this);
+                if (dlg.SkipThisVersion) m_appSettings.SkippedUpdateVersion = info.Version.ToString();
+                if (res == DialogResult.OK)
+                {
+                    // The installer is waiting for this process to exit (installer\VAGEDCSuitePlus.iss).
+                    this.Close();
+                }
+            }
         }
 
         private void frmMain_Shown(object sender, EventArgs e)
@@ -2106,14 +2170,19 @@ namespace VAGSuite
 
             }
 
-            // VAGEDCSuite+ has no auto-update: the upstream VAGEDCSuite MSI server is not this build.
+            // Startup update check against the GitHub releases: once a day, release builds only.
+            try
+            {
+                if (m_appSettings.AutoCheckForUpdates && GitHubUpdater.IsReleaseBuild
+                    && (DateTime.Now - m_appSettings.LastUpdateCheck).TotalHours >= 20)
+                {
+                    CheckForUpdates(false);
+                }
+            }
+            catch (Exception)
+            {
+            }
         }
-
-        void m_msiUpdater_onUpdateProgressChanged(msiupdater.MSIUpdateProgressEventArgs e)
-        {
-
-        }
-
 
         private void SetStatusText(string text)
         {
@@ -2121,59 +2190,10 @@ namespace VAGSuite
             System.Windows.Forms.Application.DoEvents();
         }
 
-        void m_msiUpdater_onDataPump(msiupdater.MSIUpdaterEventArgs e)
-        {
-            SetStatusText(e.Data);
-            if (e.UpdateAvailable)
-            {
-
-                if (e.XMLFile != "" && e.Version.ToString() != "0.0")
-                {
-                    if (!this.IsDisposed)
-                    {
-                        try
-                        {
-                            this.Invoke(m_DelegateStartReleaseNotePanel, e.XMLFile, e.Version.ToString());
-                        }
-                        catch (Exception E)
-                        {
-                            Console.WriteLine(E.Message);
-                        }
-                    }
-                }
-
-                //this.Invoke(m_DelegateShowChangeLog, e.Version);
-                frmUpdateAvailable frmUpdate = new frmUpdateAvailable();
-                frmUpdate.SetVersionNumber(e.Version.ToString());
-                if (m_msiUpdater != null)
-                {
-                    m_msiUpdater.Blockauto_updates = false;
-                }
-                if (frmUpdate.ShowDialog() == DialogResult.OK)
-                {
-                    if (m_msiUpdater != null)
-                    {
-                        m_msiUpdater.ExecuteUpdate(e.Version);
-                        System.Windows.Forms.Application.Exit();
-                    }
-                }
-                else
-                {
-                    // user chose "NO", don't bug him again!
-                    if (m_msiUpdater != null)
-                    {
-                        m_msiUpdater.Blockauto_updates = false;
-                    }
-                }
-            }
-        }
-
         private void btnReleaseNotes_ItemClick(object sender, ItemClickEventArgs e)
         {
-            // VAGEDCSuite+ does not use the MSI auto-updater, so there are no release notes to fetch.
-            MessageBox.Show("VAGEDCSuite+ " + System.Windows.Forms.Application.ProductVersion.ToString()
-                + "\n\nRelease notes are on the project page.", "VAGEDCSuite+",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // The notes of each version are on its GitHub release page.
+            GitHubUpdater.OpenUrl(GitHubUpdater.CurrentReleasePageUrl);
         }
 
         private void btnAbout_ItemClick(object sender, ItemClickEventArgs e)

@@ -1,7 +1,10 @@
 # Pull request to main: build VAGSuite.exe + kw1281.exe with build.ps1 (the same script as locally)
-# and attach the zipped bin\Release folder to the run as an artifact, to test before merging. No release.
+# and the installer (installer\build-installer.ps1), and attach bin\Release and the installer to the
+# run as artifacts, to test before merging. No release.
 # Push to main (= a merged pull request): the same, then a GitHub release vYYYY.MM.DD.<run> with the
-# zip and notes made from the commits since the previous release (.github/release-notes.ps1).
+# installer, the portable zip and notes made from the commits since the previous release
+# (.github/release-notes.ps1). The release version is stamped into VAGSuite.exe: the in-app updater
+# (GitHubUpdater.cs) compares it with the latest release and installs that release's Setup exe.
 name: Release
 
 on:
@@ -40,15 +43,40 @@ jobs:
             Enable-WindowsOptionalFeature -Online -FeatureName NetFx3 -All -NoRestart | Out-Null
           }
 
+      # Release vYYYY.MM.DD.<run>: VAGSuite.exe gets version YYYY.M.D.<run>. A PR build gets the same
+      # kind of file version but product version prN-<run>, which the updater treats as a dev build.
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $date = Get-Date
+          $version = "$($date.Year).$($date.Month).$($date.Day).${{ github.run_number }}"
+          $tag = if ('${{ github.event_name }}' -eq 'pull_request') { "pr${{ github.event.number }}-${{ github.run_number }}" } else { "v$(Get-Date $date -Format 'yyyy.MM.dd').${{ github.run_number }}" }
+          $product = if ('${{ github.event_name }}' -eq 'pull_request') { $tag } else { $version }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "product=$product" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
       - name: Build
         shell: pwsh
-        run: ./build.ps1 -ForceKw1281test
+        run: ./build.ps1 -ForceKw1281test -Version "${{ steps.ver.outputs.version }}" -ProductVersion "${{ steps.ver.outputs.product }}"
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $found = foreach ($v in 7, 6) { "$env:ProgramFiles\Inno Setup $v\ISCC.exe"; "${env:ProgramFiles(x86)}\Inno Setup $v\ISCC.exe" }
+          if (-not ($found | Where-Object { Test-Path $_ })) { choco install innosetup -y --no-progress }
+
+      - name: Installer
+        id: setup
+        shell: pwsh
+        run: ./installer/build-installer.ps1 -Version "${{ steps.ver.outputs.version }}" -Tag "${{ steps.ver.outputs.tag }}"
 
       - name: Package
         id: pkg
         shell: pwsh
         run: |
-          $tag = if ('${{ github.event_name }}' -eq 'pull_request') { "pr${{ github.event.number }}-${{ github.run_number }}" } else { "v$(Get-Date -Format 'yyyy.MM.dd').${{ github.run_number }}" }
+          $tag = "${{ steps.ver.outputs.tag }}"
           $zip = "VAGEDCSuitePlus-$tag.zip"
           Get-ChildItem bin/Release -File |
             Where-Object { $_.Extension -notin '.log', '.xml' } |
@@ -64,6 +92,14 @@ jobs:
           path: bin/Release/
           retention-days: 14
 
+      - name: Test installer (artifact)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VAGEDCSuitePlus-Setup-${{ steps.pkg.outputs.tag }}
+          path: ${{ steps.setup.outputs.installer }}
+          retention-days: 14
+
       - name: Release
         if: github.event_name != 'pull_request'
         shell: pwsh
@@ -71,5 +107,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ./.github/release-notes.ps1 -Tag "${{ steps.pkg.outputs.tag }}" -Out notes.md
-          gh release create "${{ steps.pkg.outputs.tag }}" "${{ steps.pkg.outputs.zip }}" `
+          gh release create "${{ steps.pkg.outputs.tag }}" "${{ steps.setup.outputs.installer }}" "${{ steps.pkg.outputs.zip }}" `
             --target "${{ github.sha }}" --title "${{ steps.pkg.outputs.tag }}" --notes-file notes.md

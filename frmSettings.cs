@@ -257,6 +257,12 @@ namespace VAGSuite
             }
         }
 
+        public bool AutoCheckForUpdates
+        {
+            get { return checkEditUpdates.Checked; }
+            set { checkEditUpdates.Checked = value; }
+        }
+
         public bool AutoUpdateChecksum
         {
             get

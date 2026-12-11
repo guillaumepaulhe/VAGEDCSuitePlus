@@ -175,3 +175,6 @@ obj/
 *.log
 KW1281Test.log
 *.pdf
+
+# Installer output (installer\build-installer.ps1)
+dist/

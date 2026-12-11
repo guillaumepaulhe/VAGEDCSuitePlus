@@ -34,4 +34,6 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+// build.ps1 -Version (the release workflow) stamps the release tag into the file and product
+// versions; "-dev" marks a local build, which GitHubUpdater never checks automatically.
+[assembly: AssemblyInformationalVersion("1.0.0-dev")]
