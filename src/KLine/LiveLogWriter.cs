@@ -28,6 +28,12 @@ namespace VAGSuite.KLine
         /// <param name="groups">Groups in column order, each once.</param>
         /// <param name="fields">A first read of every group: gives the value count and units.</param>
         public LiveLogWriter(string path, string ecu, IList<byte> groups, IDictionary<byte, List<MeasuredValue>> fields)
+            : this(path, ecu, groups, fields, DateTime.Now)
+        {
+        }
+
+        /// <param name="started">Date and time in the first line: when the log started.</param>
+        public LiveLogWriter(string path, string ecu, IList<byte> groups, IDictionary<byte, List<MeasuredValue>> fields, DateTime started)
         {
             Path = path;
             int col = 1;                                    // column 0 is Marker
@@ -41,7 +47,7 @@ namespace VAGSuite.KLine
             firstTimeCol = timeCol[groups[0]];
 
             w = new StreamWriter(path, false, Encoding.GetEncoding(1252));
-            w.WriteLine(DateTime.Now.ToString("dddd,dd,MMMM,yyyy,HH:mm:ss", CultureInfo.GetCultureInfo("en-US"))
+            w.WriteLine(started.ToString("dddd,dd,MMMM,yyyy,HH:mm:ss", CultureInfo.GetCultureInfo("en-US"))
                 + ",VAGEDCSuite+ live logger (KW1281)");
             w.WriteLine(Clean(ecu) + ",");
             w.WriteLine();

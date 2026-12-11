@@ -239,7 +239,12 @@ namespace VAGSuite
                 if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder)) dlg.InitialDirectory = folder;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 LastFolder = Path.GetDirectoryName(dlg.FileNames[0]);
-                if (replace) graph.Logs.RemoveAll(delegate(LogFile l) { return !IsLiveRunning(l); });
+                if (replace)
+                {
+                    if (liveLog != null && graph.Logs.Contains(liveLog) && !IsLiveRunning(liveLog) && !ConfirmDiscardLive()) return;
+                    graph.Logs.RemoveAll(delegate(LogFile l) { return !IsLiveRunning(l); });
+                    UpdateLiveButtons();
+                }
                 AddFiles(dlg.FileNames);
             }
         }
@@ -273,9 +278,11 @@ namespace VAGSuite
             if (log == null && graph.Logs.Count > 0) log = graph.Logs[graph.Logs.Count - 1];
             if (log == null) return;
             if (IsLiveRunning(log)) { status.Text = "Stop the live reading before closing its log."; return; }
+            if (log == liveLog && !ConfirmDiscardLive()) return;
             graph.Logs.Remove(log);
             CompactPanes();
             Reload(false);
+            UpdateLiveButtons();
         }
 
         LogFile SelectedLog()

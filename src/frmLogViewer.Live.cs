@@ -16,7 +16,9 @@ namespace VAGSuite
     /// <summary>
     /// Live measuring blocks in the log viewer: a second tool bar reads groups over the KKL cable
     /// (KW1281, ~3.4 groups/s on the EDC15) into a log that grows while it is drawn. Follow keeps
-    /// the newest samples in view; Record writes a VCDS-style .CSV at the same time.
+    /// the newest samples in view; Record writes a VCDS-style .CSV at the same time. A run that was
+    /// not recorded stays in memory once stopped: Save... writes it to the same kind of .CSV, and
+    /// the viewer asks before discarding it.
     /// </summary>
     public partial class frmLogViewer
     {
@@ -32,6 +34,8 @@ namespace VAGSuite
         class LiveSeries
         {
             public LogChannel Channel;
+            public byte Group;
+            public int Index;            // position of the value in its group's read
             public readonly List<double> T = new List<double>();
             public readonly List<double> V = new List<double>();
         }
@@ -45,6 +49,7 @@ namespace VAGSuite
         readonly ToolStripButton btnFollow = new ToolStripButton("Follow");
         readonly ToolStripButton btnRecord = new ToolStripButton("Record");
         readonly ToolStripButton btnMarker = new ToolStripButton("Marker");
+        readonly ToolStripButton btnSaveLive = new ToolStripButton("Save...");
         readonly ToolStripLabel lblLiveState = new ToolStripLabel();   // "Reading", "Link lost"... in color
         readonly ToolStripLabel lblLive = new ToolStripLabel();        // rate, recording, last error
 
@@ -52,6 +57,8 @@ namespace VAGSuite
         LogFile liveLog;
         Dictionary<string, LiveSeries> liveSeries = new Dictionary<string, LiveSeries>();
         double liveLastT;
+        DateTime liveStarted;
+        bool liveUnsaved;            // the live run has reads made while not recording, and was not saved since
         bool liveJustStarted, settingView, recording, recordPending;
         double lastViewWidth;
         int markerCount;
@@ -149,6 +156,9 @@ namespace VAGSuite
             btnMarker.ToolTipText = "Add a marker M1, M2... (F2): a dashed line, also written to the recording";
             btnMarker.Click += delegate { AddLiveMarker(); };
             liveBar.Items.Add(btnMarker);
+            btnSaveLive.ToolTipText = "Save the stopped live run (kept in memory) to a VCDS-style .CSV, as Record does";
+            btnSaveLive.Click += delegate { SaveLiveRun(); };
+            liveBar.Items.Add(btnSaveLive);
             ToolStripButton folder = new ToolStripButton("Folder...");
             folder.ToolTipText = "Folder of the recordings";
             folder.Click += delegate { ChooseLiveFolder(); };
@@ -166,7 +176,13 @@ namespace VAGSuite
             btnLiveBar.Checked = LiveSetting("BarVisible", "1") == "1";               // as left last time (shown the first time)
 
             KeyDown += delegate(object o, KeyEventArgs e) { if (e.KeyCode == Keys.F2) { AddLiveMarker(); e.Handled = true; } };
-            FormClosing += delegate { StopFramePump(); if (live != null) { live.Stop(); live.Join(3000); } };
+            FormClosing += delegate(object o, FormClosingEventArgs e) { if (!e.Cancel && !ConfirmDiscardLive()) e.Cancel = true; };
+            FormClosing += delegate(object o, FormClosingEventArgs e)
+            {
+                if (e.Cancel) return;
+                StopFramePump();
+                if (live != null) { live.Stop(); live.Join(3000); }
+            };
             graph.ViewChanged += delegate { LiveViewChanged(); };
 
             UpdateLiveButtons();
@@ -243,6 +259,7 @@ namespace VAGSuite
             btnRecord.ToolTipText = recording || recordPending ? "Stop the recording"
                 : "Write the live values to a VCDS-style .CSV (starts once every group was read)";
             btnMarker.Enabled = running;
+            btnSaveLive.Enabled = !running && LiveRunHasData();
             UpdateReplayButtons();
         }
 
@@ -300,9 +317,12 @@ namespace VAGSuite
                     }
             }
 
-            // the previous live run goes away (a recording of it is on disk)
+            // the previous live run goes away: asks to save it first when it was not recorded
+            if (!ConfirmDiscardLive()) return;
             if (liveLog != null) graph.Logs.Remove(liveLog);
             DateTime now = DateTime.Now;
+            liveStarted = now;
+            liveUnsaved = false;
             liveLog = new LogFile();
             liveLog.Name = "Live " + now.ToString("HH:mm:ss");
             liveLog.Header = now.ToString("dddd,dd,MMMM,yyyy,HH:mm:ss", CultureInfo.GetCultureInfo("en-US"));
@@ -521,6 +541,8 @@ namespace VAGSuite
                 {
                     s = new LiveSeries();
                     s.Channel = NewLiveChannel(name, v.Unit, g);
+                    s.Group = g;
+                    s.Index = i;
                     liveSeries[name] = s;
                     added = true;
                 }
@@ -532,6 +554,7 @@ namespace VAGSuite
                 if (v.Value < c.Min) c.Min = v.Value;
                 if (v.Value > c.Max) c.Max = v.Value;
             }
+            if (!recording) liveUnsaved = true;
             if (!graph.Logs.Contains(liveLog)) return;
             if (added)
             {
@@ -644,5 +667,165 @@ namespace VAGSuite
         }
 
         bool IsLiveRunning(LogFile log) { return live != null && log == liveLog; }
+
+        // ---------- save a stopped run ----------
+
+        /// <summary>The live run is still shown and has values.</summary>
+        bool LiveRunHasData()
+        {
+            if (liveLog == null || !graph.Logs.Contains(liveLog)) return false;
+            foreach (LiveSeries s in liveSeries.Values) if (s.T.Count > 0) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Before the live run is discarded (new Start, closing it or the viewer, Open): when it has reads
+        /// that were not recorded nor saved, asks to save it. False = the user cancelled, keep it.
+        /// </summary>
+        internal bool ConfirmDiscardLive()
+        {
+            if (!liveUnsaved || !LiveRunHasData()) return true;
+            DialogResult r = MessageBox.Show(this, "The live run " + liveLog.Name + " was not recorded.\n\nSave it before it is discarded?",
+                "Live", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (r == DialogResult.Cancel) return false;
+            if (r == DialogResult.Yes) return SaveLiveRun();
+            return true;
+        }
+
+        /// <summary>
+        /// Writes the live run from memory to a VCDS-style .CSV with LiveLogWriter (same layout as Record):
+        /// one row per group read, markers on the read they were added at. False when cancelled or failed.
+        /// </summary>
+        bool SaveLiveRun()
+        {
+            // Save... is only enabled once stopped; closing the viewer while reading saves what was read so far
+            if (!LiveRunHasData()) return false;
+
+            string path;
+            using (SaveFileDialog dlg = new SaveFileDialog())
+            {
+                var groups = new List<byte>();
+                foreach (LiveSeries s in liveSeries.Values) if (s.T.Count > 0 && !groups.Contains(s.Group)) groups.Add(s.Group);
+                groups.Sort();
+                string names = string.Join("-", groups.ConvertAll(g => g.ToString("000")).ToArray());
+                if (names.Length > 40) names = names.Substring(0, 40);
+                dlg.Title = "Save the live run";
+                dlg.Filter = "VCDS logs (*.csv)|*.csv|All files (*.*)|*.*";
+                dlg.FileName = "LOG-01-" + names + "-" + liveStarted.ToString("yyyyMMdd-HHmmss") + ".CSV";
+                try
+                {
+                    Directory.CreateDirectory(LiveFolder);
+                    dlg.InitialDirectory = LiveFolder;
+                }
+                catch (Exception) { }
+                if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+                path = dlg.FileName;
+            }
+
+            try
+            {
+                int rows = WriteLiveRun(path, liveLog.Ecu, liveStarted, liveSeries.Values, liveLog.Markers);
+                recordInfo = "saved " + rows + " reads to " + path;
+                liveUnsaved = false;
+                SetLiveStatus(recordInfo);
+                return true;
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show(this, "The live run could not be saved:\n\n" + e.Message, "Live", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Writes live series to a VCDS-style .CSV with LiveLogWriter (same layout as Record): groups in the
+        /// order they were first read, one row per group read in time order, each marker on the first read
+        /// at or after it. Returns the number of rows.
+        /// </summary>
+        static int WriteLiveRun(string path, string ecu, DateTime started, ICollection<LiveSeries> series, IList<LogMarker> logMarkers)
+        {
+            var first = new Dictionary<byte, double>();
+            var byGroup = new Dictionary<byte, List<LiveSeries>>();
+            foreach (LiveSeries s in series)
+            {
+                if (s.T.Count == 0) continue;
+                double t0;
+                if (!first.TryGetValue(s.Group, out t0) || s.T[0] < t0) first[s.Group] = s.T[0];
+                List<LiveSeries> l;
+                if (!byGroup.TryGetValue(s.Group, out l)) byGroup[s.Group] = l = new List<LiveSeries>();
+                l.Add(s);
+            }
+            var groups = new List<byte>(first.Keys);
+            groups.Sort(delegate(byte a, byte b) { int c = first[a].CompareTo(first[b]); return c != 0 ? c : a.CompareTo(b); });
+
+            // header: per group, one field per value position (a position never known stays empty)
+            var fields = new Dictionary<byte, List<MeasuredValue>>();
+            foreach (byte g in groups)
+            {
+                int n = 0;
+                foreach (LiveSeries s in byGroup[g]) n = Math.Max(n, s.Index + 1);
+                var f = new List<MeasuredValue>();
+                for (int i = 0; i < n; i++) f.Add(new MeasuredValue());
+                foreach (LiveSeries s in byGroup[g])
+                {
+                    MeasuredValue v = new MeasuredValue();
+                    v.Known = true;
+                    v.Unit = s.Channel.Unit;
+                    v.Name = s.Channel.Name == LiveLogWriter.FieldName(g, s.Index) ? null : s.Channel.Name;
+                    f[s.Index] = v;
+                }
+                fields[g] = f;
+            }
+
+            // rows: every read time of every group, in time order
+            var rows = new List<KeyValuePair<double, byte>>();
+            var valueAt = new Dictionary<LiveSeries, Dictionary<double, double>>();
+            foreach (byte g in groups)
+            {
+                var times = new SortedDictionary<double, bool>();
+                foreach (LiveSeries s in byGroup[g])
+                {
+                    var d = new Dictionary<double, double>();
+                    for (int i = 0; i < s.T.Count; i++) { d[s.T[i]] = s.V[i]; times[s.T[i]] = true; }
+                    valueAt[s] = d;
+                }
+                foreach (double t in times.Keys) rows.Add(new KeyValuePair<double, byte>(t, g));
+            }
+            rows.Sort(delegate(KeyValuePair<double, byte> a, KeyValuePair<double, byte> b)
+            {
+                int c = a.Key.CompareTo(b.Key);
+                return c != 0 ? c : groups.IndexOf(a.Value).CompareTo(groups.IndexOf(b.Value));
+            });
+            var markers = new List<LogMarker>(logMarkers);
+            markers.Sort(delegate(LogMarker a, LogMarker b) { return a.Time.CompareTo(b.Time); });
+
+            int m = 0;
+            using (LiveLogWriter w = new LiveLogWriter(path, ecu, groups, fields, started))
+            {
+                foreach (KeyValuePair<double, byte> row in rows)
+                {
+                    List<MeasuredValue> values = new List<MeasuredValue>(fields[row.Value]);
+                    for (int i = 0; i < values.Count; i++)
+                    {
+                        MeasuredValue v = values[i];
+                        v.Known = false;
+                        values[i] = v;
+                    }
+                    foreach (LiveSeries s in byGroup[row.Value])
+                    {
+                        double v;
+                        if (!valueAt[s].TryGetValue(row.Key, out v)) continue;
+                        MeasuredValue mv = values[s.Index];
+                        mv.Known = true;
+                        mv.Value = v;
+                        values[s.Index] = mv;
+                    }
+                    string marker = null;
+                    if (m < markers.Count && markers[m].Time <= row.Key + 1e-9) marker = markers[m++].Text;
+                    w.Write(row.Value, row.Key, values, marker);
+                }
+                return w.Rows;
+            }
+        }
     }
 }
