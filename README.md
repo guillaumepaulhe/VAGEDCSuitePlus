@@ -81,8 +81,8 @@ Windows, Visual Studio 2022 Build Tools (or VS 2022) and the **.NET 11 SDK** (fo
 .\build.ps1
 ```
 
-This compiles `VAGSuite.exe` into `bin\Release\` (third-party DLLs are in `lib\`) and publishes the
-bundled `kw1281` tool (the `kw1281\` folder) next to it as `kw1281.exe`. The license compiler and the
+This compiles `VAGSuite.exe` into `bin\Release\` (sources in `src\`, third-party DLLs in `src\lib\`) and publishes the
+bundled `kw1281` tool (the `src\kw1281\` folder) next to it as `kw1281.exe`. The license compiler and the
 localized satellite assemblies are skipped (only the Build Tools are required, not the full .NET
 Framework SDK).
 
@@ -96,7 +96,7 @@ Framework SDK).
 - **VAGSuite** — the original EDC editor by Dilemma and the ecuconnections.com / chiptuners.org
   community.
 - **kw1281** — K-line flash tool, a fork of [gmenounos/kw1281test](https://github.com/gmenounos/kw1281test)
-  (MIT, © Greg Menounos / BitFab), bundled in `kw1281\`.
+  (MIT, © Greg Menounos / BitFab), bundled in `src\kw1281\`.
 - EDC15P V4.1 checksum from the open-source VAGEDCSuite project.
 
 See `LICENSE`.

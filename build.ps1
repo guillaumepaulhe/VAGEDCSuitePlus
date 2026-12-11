@@ -1,28 +1,30 @@
 # Build VAGSuite.exe into bin\Release without editing the project, the same way locally and in CI
 # (.github/workflows/release.yml):
-# - references: the third-party DLLs committed in lib\ (DevExpress 11.2, Nevron, HexBox, Office interop,
+# Sources are in src\ (src\VAGSuite.csproj); the output goes to bin\Release at the repository root.
+# - references: the third-party DLLs committed in src\lib\ (DevExpress 11.2, Nevron, HexBox, Office interop,
 #   VSTO 9.0 runtime; also the EDCSuite DLLs that ..\edc15-eoi loads). One folder on purpose: MSBuild
 #   resolves the .resx types only from a single ReferencePath folder;
 # - the license compiler (lc.exe) and the Dutch resources (al.exe) are skipped, since only the
 #   VS Build Tools are installed, not the .NET Framework SDK that has those tools.
-# Then publishes the bundled kw1281 tool (the kw1281\ subfolder, a fork of
+# Then publishes the bundled kw1281 tool (the src\kw1281\ folder, a fork of
 # https://github.com/gmenounos/kw1281test, .NET 11 SDK) next to VAGSuite.exe as kw1281.exe, for
 # Tools > ECU read / write. It is only republished when its sources are newer than the exe
 # (-ForceKw1281test: always).
 # -Version (release workflow): the version stamped into VAGSuite.exe, e.g. 2026.12.11.5 for release
 # v2026.12.11.5 (file version, and product version unless -ProductVersion is given, e.g. a PR tag).
 # GitHubUpdater compares it with the GitHub releases. Without it the exe keeps the 1.0.0-dev of
-# Properties\AssemblyInfo.cs, which is only patched during the build and then restored.
+# src\Properties\AssemblyInfo.cs, which is only patched during the build and then restored.
 param([switch]$ForceKw1281test, [string]$Version, [string]$ProductVersion)
 
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
 if (-not $msbuild) { Write-Error 'MSBuild not found (Visual Studio 2022 Build Tools).'; exit 1 }
 
-$refs = Join-Path $PSScriptRoot 'lib'
+$src = Join-Path $PSScriptRoot 'src'
+$refs = Join-Path $src 'lib'
 
-$skip = Join-Path $PSScriptRoot 'build-skip-sdk-tools.targets'
-$asmInfo = Join-Path $PSScriptRoot 'Properties\AssemblyInfo.cs'
+$skip = Join-Path $src 'build-skip-sdk-tools.targets'
+$asmInfo = Join-Path $src 'Properties\AssemblyInfo.cs'
 $asmInfoText = $null
 if ($Version) {
     $Version = ([version]$Version).ToString()   # 2026.12.01.5 -> 2026.12.1.5
@@ -34,7 +36,7 @@ if ($Version) {
     Write-Host "Version $Version ($ProductVersion)"
 }
 try {
-    & $msbuild (Join-Path $PSScriptRoot 'VAGSuite.csproj') /nologo /v:m /p:Configuration=Release "/p:ReferencePath=$refs" "/p:CustomAfterMicrosoftCommonTargets=$skip"
+    & $msbuild (Join-Path $src 'VAGSuite.csproj') /nologo /v:m /p:Configuration=Release "/p:ReferencePath=$refs" "/p:CustomAfterMicrosoftCommonTargets=$skip"
     $buildExit = $LASTEXITCODE
 }
 finally {
@@ -42,7 +44,7 @@ finally {
 }
 if ($buildExit -ne 0) { exit $buildExit }
 
-$kwDir = Join-Path $PSScriptRoot 'kw1281'
+$kwDir = Join-Path $src 'kw1281'
 $kwExe = Join-Path $PSScriptRoot 'bin\Release\kw1281.exe'
 $kwPublish = Join-Path $kwDir 'bin\SuitePublish'
 $newest = Get-ChildItem $kwDir -Recurse -File -Include *.cs, *.csproj, *.bin |
