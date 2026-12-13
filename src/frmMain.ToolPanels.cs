@@ -267,7 +267,12 @@ namespace VAGSuite
             foreach (KeyValuePair<string, DockPanel> kv in toolPanels)
                 if (!kv.Value.IsDisposed) SavePanelLayout(kv.Key, kv.Value);
             frmLogViewer v = frmLogViewer.Instance;
-            if (v != null) v.Close();
+            if (v != null && !v.IsDisposed)
+            {
+                // an unrecorded live run: save it, discard it, or Cancel keeps the suite open
+                if (!v.ConfirmDiscardLive()) { e.Cancel = true; return false; }
+                v.Close();
+            }
             return true;
         }
 

@@ -2123,6 +2123,11 @@ namespace VAGSuite
             SetStatusText("VAGEDCSuite+ " + info.Version + " is available.");
             using (frmUpdate dlg = new frmUpdate(info))
             {
+                dlg.BeforeInstall = delegate
+                {
+                    frmLogViewer v = frmLogViewer.Instance;
+                    return v == null || v.IsDisposed || v.ConfirmDiscardLive();
+                };
                 DialogResult res = dlg.ShowDialog(this);
                 if (dlg.SkipThisVersion) m_appSettings.SkippedUpdateVersion = info.Version.ToString();
                 if (res == DialogResult.OK)

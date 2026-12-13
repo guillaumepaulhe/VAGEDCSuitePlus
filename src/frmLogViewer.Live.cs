@@ -689,6 +689,7 @@ namespace VAGSuite
                 "Live", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (r == DialogResult.Cancel) return false;
             if (r == DialogResult.Yes) return SaveLiveRun();
+            liveUnsaved = false;   // No: discarded, do not ask again
             return true;
         }
 
@@ -740,7 +741,8 @@ namespace VAGSuite
         /// <summary>
         /// Writes live series to a VCDS-style .CSV with LiveLogWriter (same layout as Record): groups in the
         /// order they were first read, one row per group read in time order, each marker on the first read
-        /// at or after it. Returns the number of rows.
+        /// at or after it (markers on the same read are joined; markers after the last read go on it).
+        /// Returns the number of rows.
         /// </summary>
         static int WriteLiveRun(string path, string ecu, DateTime started, ICollection<LiveSeries> series, IList<LogMarker> logMarkers)
         {
@@ -799,7 +801,7 @@ namespace VAGSuite
             var markers = new List<LogMarker>(logMarkers);
             markers.Sort(delegate(LogMarker a, LogMarker b) { return a.Time.CompareTo(b.Time); });
 
-            int m = 0;
+            int m = 0, r = 0;
             using (LiveLogWriter w = new LiveLogWriter(path, ecu, groups, fields, started))
             {
                 foreach (KeyValuePair<double, byte> row in rows)
@@ -820,8 +822,10 @@ namespace VAGSuite
                         mv.Value = v;
                         values[s.Index] = mv;
                     }
-                    string marker = null;
-                    if (m < markers.Count && markers[m].Time <= row.Key + 1e-9) marker = markers[m++].Text;
+                    bool last = ++r == rows.Count;
+                    var due = new List<string>();
+                    while (m < markers.Count && (last || markers[m].Time <= row.Key + 1e-9)) due.Add(markers[m++].Text);
+                    string marker = due.Count > 0 ? string.Join(" ", due.ToArray()) : null;
                     w.Write(row.Value, row.Key, values, marker);
                 }
                 return w.Rows;

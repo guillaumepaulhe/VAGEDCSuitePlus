@@ -25,6 +25,12 @@ namespace VAGSuite
         volatile bool m_cancel;
         bool m_downloading;
 
+        /// <summary>
+        /// Asked before a silent update starts the installer, which waits only a short time for the app
+        /// to exit: settles anything that could hold up closing (an unsaved live run). False = do not install.
+        /// </summary>
+        public Func<bool> BeforeInstall;
+
         /// <summary>True when the user chose "Skip this version".</summary>
         public bool SkipThisVersion { get; private set; }
 
@@ -195,6 +201,14 @@ namespace VAGSuite
                 return;
             }
 
+            if (GitHubUpdater.IsInstalled && BeforeInstall != null && !BeforeInstall())
+            {
+                progress.Visible = false;
+                lblStatus.Text = "Update cancelled.";
+                btnInstall.Enabled = btnPage.Enabled = btnSkip.Enabled = true;
+                btnLater.Text = "Later";
+                return;
+            }
             lblStatus.Text = "Starting the installer...";
             try
             {
