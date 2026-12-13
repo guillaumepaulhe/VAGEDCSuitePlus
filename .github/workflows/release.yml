@@ -3,7 +3,9 @@
 # run as artifacts, to test before merging. No release.
 # Push to main (= a merged pull request): the same, then a GitHub release vYYYY.MM.DD.<run> with the
 # installer, the portable zip and notes made from the commits since the previous release
-# (.github/release-notes.ps1). The release version is stamped into VAGSuite.exe: the in-app updater
+# (.github/release-notes.ps1). No release when the changes since the previous one are only docs
+# (*.md, docs/) or moved files (.github/release-needed.ps1): the build still runs to check them.
+# Run the workflow by hand (workflow_dispatch) to release anyway. The release version is stamped into VAGSuite.exe: the in-app updater
 # (GitHubUpdater.cs) compares it with the latest release and installs that release's Setup exe.
 name: Release
 
@@ -100,8 +102,14 @@ jobs:
           path: ${{ steps.setup.outputs.installer }}
           retention-days: 14
 
+      - name: Release needed?
+        id: need
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: ./.github/release-needed.ps1
+
       - name: Release
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || steps.need.outputs.release == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
