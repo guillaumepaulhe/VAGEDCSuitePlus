@@ -1,6 +1,6 @@
 # VAGEDCSuite+
 
-An improved version of **VAGEDCSuite** for **Bosch EDC15P** ECUs (VAG 1.9 / 2.0 TDI). Same map
+An improved version of **VAGEDCSuite** for **Bosch EDC15P** and **EDC15VM+** ECUs (VAG TDI). Same map
 editor, plus live K-line logging, ECU flashing and extra tuning tools — see
 [Added over stock VAGEDCSuite](#added-over-stock-vagedcsuite).
 
@@ -23,9 +23,9 @@ ECU read / write.
 The fast diag patch checks the software number and the KW1281 driver code before patching; the popup
 tells you whether the open file is compatible. Supported program families (≈ 205 software versions):
 
-| Family | Versions | Part numbers (examples) | Car-tested |
+| Family | Versions | Part numbers (examples) | Tested |
 |---|---|---|---|
-| **038906019EP** | 45 | EP, HJ, HK, HH, AT, FE, FG, FP, GQ, ER, FN, CF, FK, GL, GS, FT, JL, DQ, DL, DE, DD, MQ, JQ, JP, FH, GG, CK, LP … | ✅ EP, HJ |
+| **038906019EP** | 45 | EP, HJ, HK, HH, AT, FE, FG, FP, GQ, ER, FN, CF, FK, GL, GS, FT, JL, DQ, DL, DE, DD, MQ, JQ, JP, FH, GG, CK, LP … | ✅ EP, HJ (car) |
 | **038906019LA** | 36 | LA, KG, KJ, LC, LJ, LM, MS, NA–NT, PA, PB, 045906019B*, CA | not yet |
 | **038906019KE** | 7 | KE, KH, KB, KP, BH, LA (SW 1037366587) | not yet |
 | **038906019HQ** | 7 | HQ, HR, HT, AG, FS, JM (1.9 TDI) | not yet |
@@ -35,7 +35,6 @@ tells you whether the open file is compatible. Supported program families (≈ 2
 | **038906019AF** | 2 | AF | not yet |
 | **038906019CJ** | 17 | CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET (older programs, codeblocks at 0x58000) | ✅ AJ (bench) |
 | **038906019AR** | 1 | AR (SW 1037352270) | not yet |
-
 | **EDC15VM+** (VE pump) | 68 | 038906012 (1.9 TDI / SDI: A, AB, AH, AJ, AT, B, BB, BL, BM, BN, C, CA, CT, F, FA, FB, FK, H, HA, HF, JJ, K, L, M, Q, S, T…), 074906018 (T4 2.5 TDI: AH, AJ, AK, AL, BG, BK, M, N…) | not yet |
 
 The EDC15VM+ programs read other values in blocks 1.3, 4.2 and 4.4 than the PD ones: their fast group comes from
@@ -72,7 +71,7 @@ On top of [Blackfrosch/VAGEDCSuite](https://github.com/Blackfrosch/VAGEDCSuite),
 - **Codeblock: N (type)** — pick the tuning codeblock the shortcuts and tools act on.
 
 Checksums are auto-corrected before an ECU write, and the fast diag patch checks firmware
-compatibility first. Not included (full suite only): Multimap / Rolling launch, NLS, Fault codes.
+compatibility first.
 
 ## Quick start
 
