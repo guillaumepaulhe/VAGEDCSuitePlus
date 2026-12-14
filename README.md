@@ -33,7 +33,7 @@ tells you whether the open file is compatible. Supported program families (≈ 2
 | **038906019DS** | 9 | DS, DT, CK, BS, EH, BN | not yet |
 | **038906019FC** | 6 | FC, EF, CG, LQ | not yet |
 | **038906019AF** | 2 | AF | not yet |
-| **038906019CJ** | 17 | CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET (older programs, codeblocks at 0x58000) | not yet |
+| **038906019CJ** | 17 | CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET (older programs, codeblocks at 0x58000) | ✅ AJ (bench) |
 | **038906019AR** | 1 | AR (SW 1037352270) | not yet |
 
 | **EDC15VM+** (VE pump) | 68 | 038906012 (1.9 TDI / SDI: A, AB, AH, AJ, AT, B, BB, BL, BM, BN, C, CA, CT, F, FA, FB, FK, H, HA, HF, JJ, K, L, M, Q, S, T…), 074906018 (T4 2.5 TDI: AH, AJ, AK, AL, BG, BK, M, N…) | not yet |
