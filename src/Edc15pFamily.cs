@@ -44,8 +44,10 @@ namespace VAGSuite
             public int GroupCode, StreamCode = 0x4BF00, FreeEnd = 0x4BFFA;
             /// <summary>Codeblock DPP0 windows (file) where this program can have a codeblock.</summary>
             public int[] Windows = Edc15pFamily.Windows;
+            /// <summary>The fast group vars file (next to the exe) made for this program's measuring values.</summary>
+            public string VarsFile = "fastdiag_vars.txt";
             /// <summary>The checksum type that verifies every original of the family (Tools.UpdateChecksum), Unknown = chosen
-            /// from the file: V4.1 2002 for LA / KE / HQ (V4.1 does not verify them), V4.1v2 for CJ / AR (V4.1 header at 0x58008).</summary>
+            /// from the file (V4.1, or V4.1v2 by its header at 0x58008): V4.1 2002 for LA / KE / HQ (V4.1 does not verify them).</summary>
             public ChecksumType Checksum = ChecksumType.Unknown;
             readonly Dictionary<int, int> ram = new Dictionary<int, int>(), code = new Dictionary<int, int>();
             public bool Identity;
@@ -74,6 +76,21 @@ namespace VAGSuite
                 throw new ArgumentException("code 0x" + ep.ToString("X5") + " (038906019EP) has no known equivalent in the " + Name + " program");
             }
 
+            readonly Dictionary<string, int> slots = new Dictionary<string, int>();
+
+            /// <summary>RAM of measuring values ("4.2") that have no 038906019EP equivalent (same id) in this program.</summary>
+            public void Slot(string slot, int ramAddress) { slots[slot] = ramAddress; }
+
+            /// <summary>This program's RAM of measuring block value slot ("4.2" = block 4, value 2), as its group tables give it;
+            /// ArgumentException when not known.</summary>
+            public int SlotRam(string slot)
+            {
+                int v;
+                if (slots.TryGetValue(slot, out v)) return v;
+                if (EpSlots.TryGetValue(slot, out v) && HasRam(v)) return R(v);
+                throw new ArgumentException("measuring value g" + slot + " has no known RAM in the " + Name + " program");
+            }
+
             readonly Dictionary<int, int> bits = new Dictionary<int, int>();
 
             /// <summary>EP bit (word, bit number) -> this program's bit, when the bit number changes too.</summary>
@@ -88,7 +105,12 @@ namespace VAGSuite
             }
         }
 
-        public static readonly Platform EP, LA, KE, HQ, EA, DS, FC, AF, CJ, AR;
+        public static readonly Platform EP, LA, KE, HQ, EA, DS, FC, AF, CJ, AR, V1, V2, V3, V4, V5, V6, V7;
+
+        /// <summary>The 038906019EP RAM of its measuring values (group tables of codeblock 1), by slot.</summary>
+        static readonly Dictionary<string, int> EpSlots = new Dictionary<string, int> {
+            { "1.1", 0xF94A }, { "1.2", 0xF944 }, { "1.3", 0xC5E6 }, { "1.4", 0xC19E }, { "2.2", 0xC1B8 }, { "4.2", 0xC5BE }, { "4.4", 0xD92C },
+            { "6.1", 0xC270 }, { "7.1", 0xC1AE }, { "7.3", 0xC19C }, { "11.2", 0xC034 }, { "11.3", 0xC032 }, { "11.4", 0xC57E } };
         public static readonly Platform[] Platforms;
 
         static Edc15pFamily()
@@ -311,7 +333,6 @@ namespace VAGSuite
                 { "1037360459", "038906019ET" } };
             CJ.DriverRanges = new int[][] { new[] { 0x21DEC, 0x21E0E }, new[] { 0x21E12, 0x21E54 }, new[] { 0x1E51C, 0x1E67A }, new[] { 0x1E67E, 0x1E6FC } };
             CJ.DriverFingerprint = "df1901cc7635e1b951139532f823660c";
-            CJ.Checksum = ChecksumType.VAG_EDC15P_V41V2;
             CJ.GroupCode = 0x13400; CJ.StreamCode = 0x13EC0; CJ.FreeEnd = 0x13FC0;
             CJ.Windows = new int[] { 0x58000, 0x64000, 0x70000 };
             CJ.Ram(
@@ -331,7 +352,6 @@ namespace VAGSuite
                 { "1037352270", "038906019AR" } };
             AR.DriverRanges = new int[][] { new[] { 0x21DEC, 0x21E0E }, new[] { 0x21E12, 0x21E54 }, new[] { 0x1DD18, 0x1DE76 }, new[] { 0x1DE7A, 0x1DEF8 } };
             AR.DriverFingerprint = "6a2bf7482cad15fa669d6ea12f25c222";
-            AR.Checksum = ChecksumType.VAG_EDC15P_V41V2;
             AR.GroupCode = 0x13400; AR.StreamCode = 0x13EC0; AR.FreeEnd = 0x13FC0;
             AR.Windows = new int[] { 0x58000, 0x64000, 0x70000 };
             AR.Ram(
@@ -344,7 +364,158 @@ namespace VAGSuite
             AR.Code(
                 0x296A2, 0x21E0E, 0x296A6, 0x21E12, 0x3141E, 0x1DE76, 0x31422, 0x1DE7A, 0x3140A, 0x1DE62, 0x3149C, 0x1DEF4,
                 0x296F4, 0x21E48, 0x3009E, 0x1CB90, 0x301B6, 0x1CC7C, 0x30ED2, 0x1D92C, 0x314E4, 0x1DF3C);
-            Platforms = new Platform[] { EP, LA, KE, HQ, EA, DS, FC, AF, CJ, AR };
+            // EDC15VM+ 512 KB (VE pump, 038906012 1.9 TDI / SDI and 074906018 2.5 TDI R5): same KW1281 driver, ported the same
+            // way. Measuring blocks 1.3, 4.2, 4.4 are other values than in the PD programs: Slot() gives their RAM
+            // (fastdiag_vars_vm.txt). Routines in the 0xC3 filler 0x19FFA-0x1A400, free in every file of these programs.
+            V1 = new Platform();
+            V1.Name = "038906012AB (EDC15VM+)";
+            V1.Versions = new string[,] {
+                { "1037350161", "038906012AT" }, { "1037350848", "038906012A" }, { "1037350849", "038906012B" }, { "1037350850", "038906012C" },
+                { "1037350851", "038906012BB" }, { "1037352258", "038906012AB" }, { "1037352278", "038906012BS" }, { "1037352279", "038906012BT" },
+                { "1037352280", "038906012CA" }, { "1037352564", "038906012M" }, { "1037352565", "038906012K" }, { "1037352566", "038906012L" },
+                { "1037352571", "038906012Q" }, { "1037352577", "038906012AP" }, { "1037352595", "038906012BN" }, { "1037352624", "038906012BM" },
+                { "1037352625", "038906012AJ" }, { "1037352636", "038906012AH" }, { "1037352668", "038906012BA" }, { "1037354327", "038906012CP" },
+                { "1037354379", "038906012DB" } };
+            V1.DriverRanges = new int[][] { new[] { 0x29D44, 0x29D66 }, new[] { 0x29D6A, 0x29DAC }, new[] { 0x3120A, 0x31368 }, new[] { 0x3136C, 0x313EA } };
+            V1.DriverFingerprint = "0f58e6a4df994d1184389833f9b30654";
+            V1.VarsFile = "fastdiag_vars_vm.txt";
+            V1.GroupCode = 0x1A000; V1.StreamCode = 0x1A280; V1.FreeEnd = 0x1A400;
+            V1.Windows = new int[] { 0x58000, 0x64000, 0x70000 };
+            V1.Ram(
+                0x13EA, 0x12E4, 0xC032, 0xC02E, 0xC034, 0xC030, 0xC19C, 0xC132, 0xC19E, 0xC134, 0xC1AE, 0xC13C, 0xC1B8, 0xC146, 0xC270, 0xC1F6,
+                0xC296, 0xC21E, 0xC4F0, 0xC3D6, 0xC57E, 0xC488, 0xCF5E, 0xCCB2, 0xCF62, 0xCCB6, 0xE3FA, 0xE388, 0xE3FE, 0xE38C, 0xE3FF, 0xE38D,
+                0xE402, 0xE390, 0xE4AC, 0xE43A, 0xE558, 0xE4E6, 0xE562, 0xE4EE, 0xE564, 0xE4F0, 0xE568, 0xE4F4, 0xE569, 0xE4F5, 0xE56B, 0xE4F7,
+                0xE57E, 0xE50A, 0xE57F, 0xE50B, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF954, 0xF978, 0xF974, 0xF97D, 0xF979);
+            V1.Slot("1.3", 0xF98E); V1.Slot("4.2", 0xC3EE); V1.Slot("4.4", 0xC486);
+            V1.Bit(0xFD50, 3, 0xFD4C, 2);
+            V1.Code(
+                0x296A2, 0x29D66, 0x296A6, 0x29D6A, 0x3141E, 0x31368, 0x31422, 0x3136C, 0x3140A, 0x31354, 0x3149C, 0x313E6,
+                0x296F4, 0x29DA0, 0x3009E, 0x30082, 0x301B6, 0x3016E, 0x30ED2, 0x30E1E, 0x314E4, 0x3142E);
+
+            V2 = new Platform();
+            V2.Name = "038906012FA (EDC15VM+)";
+            V2.Versions = new string[,] {
+                { "1037350855", "038906012F" }, { "1037350857", "038906012H" }, { "1037354322", "038906012CL" }, { "1037360058", "074906018H" },
+                { "1037360059", "074906018P" }, { "1037360076", "074906018AK" }, { "1037360077", "074906018AL" }, { "1037360078", "074906018AM" },
+                { "1037360079", "074906018AJ" }, { "1037360475", "074906018BG" }, { "1037360530", "038906012FK" }, { "1037360546", "038906012F" },
+                { "1037360547", "038906012H" }, { "1037360549", "038906012G" }, { "1037360550", "038906012CE" }, { "1037360767", "038906012ES" },
+                { "1037360773", "038906012FA" }, { "1037360774", "038906012FB" }, { "1037362437", "038906012FH" } };
+            V2.DriverRanges = new int[][] { new[] { 0x264FA, 0x2651C }, new[] { 0x26520, 0x2657A }, new[] { 0x2CDF6, 0x2CF54 }, new[] { 0x2CF58, 0x2CFD6 } };
+            V2.DriverFingerprint = "fe4280abec3f570038cf6a2c36a56556";
+            V2.VarsFile = "fastdiag_vars_vm.txt";
+            V2.GroupCode = 0x1A000; V2.StreamCode = 0x1A280; V2.FreeEnd = 0x1A400;
+            V2.Ram(
+                0x13EA, 0x138C, 0xC032, 0xC02E, 0xC034, 0xC030, 0xC19C, 0xC168, 0xC19E, 0xC16A, 0xC1AE, 0xC178, 0xC1B8, 0xC182, 0xC270, 0xC234,
+                0xC296, 0xC260, 0xC4F0, 0xC482, 0xC57E, 0xC536, 0xCF5E, 0xCDE4, 0xCF62, 0xCDE8, 0xE3FA, 0xE3C8, 0xE3FE, 0xE3CC, 0xE3FF, 0xE3CD,
+                0xE402, 0xE3D0, 0xE4AC, 0xE47A, 0xE558, 0xE526, 0xE562, 0xE530, 0xE564, 0xE532, 0xE568, 0xE536, 0xE569, 0xE537, 0xE56B, 0xE539,
+                0xE57E, 0xE54C, 0xE57F, 0xE54D, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF956, 0xF978, 0xF978, 0xF97D, 0xF97D);
+            V2.Slot("1.3", 0xF992); V2.Slot("4.2", 0xC496); V2.Slot("4.4", 0xC534);
+            V2.Bit(0xFD50, 3, 0xFD4E, 10);
+            V2.Code(
+                0x296A2, 0x2651C, 0x296A6, 0x26520, 0x3141E, 0x2CF54, 0x31422, 0x2CF58, 0x3140A, 0x2CF40, 0x3149C, 0x2CFD2,
+                0x296F4, 0x2656E, 0x3009E, 0x2BBD4, 0x301B6, 0x2BCEC, 0x30ED2, 0x2CA08, 0x314E4, 0x2D01A);
+
+            V3 = new Platform();
+            V3.Name = "038906012CT (EDC15VM+)";
+            V3.Versions = new string[,] {
+                { "1037350927", "038906012BF" }, { "1037352222", "038906012K" }, { "1037352232", "038906012T" }, { "1037352548", "074906018N" },
+                { "1037352549", "074906018M" }, { "1037354381", "038906012CT" }, { "1037359845", "038906012S" } };
+            V3.DriverRanges = new int[][] { new[] { 0x29C32, 0x29C54 }, new[] { 0x29C58, 0x29C9A }, new[] { 0x3120A, 0x31368 }, new[] { 0x3136C, 0x313EA } };
+            V3.DriverFingerprint = "8ec15a10a9ad1c5a38bca6694c2e3977";
+            V3.VarsFile = "fastdiag_vars_vm.txt";
+            V3.GroupCode = 0x1A000; V3.StreamCode = 0x1A280; V3.FreeEnd = 0x1A400;
+            V3.Windows = new int[] { 0x58000, 0x64000, 0x70000 };
+            V3.Ram(
+                0x13EA, 0x12D0, 0xC032, 0xC02E, 0xC034, 0xC030, 0xC19C, 0xC132, 0xC19E, 0xC134, 0xC1AE, 0xC13C, 0xC1B8, 0xC146, 0xC270, 0xC1F6,
+                0xC296, 0xC21A, 0xC4F0, 0xC3CC, 0xC57E, 0xC47E, 0xCF5E, 0xCC98, 0xCF62, 0xCC9C, 0xE3FA, 0xE384, 0xE3FE, 0xE388, 0xE3FF, 0xE389,
+                0xE402, 0xE38C, 0xE4AC, 0xE436, 0xE558, 0xE4E2, 0xE562, 0xE4EA, 0xE564, 0xE4EC, 0xE568, 0xE4F0, 0xE569, 0xE4F1, 0xE56B, 0xE4F3,
+                0xE57E, 0xE506, 0xE57F, 0xE507, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF954, 0xF978, 0xF974, 0xF97D, 0xF979);
+            V3.Slot("1.3", 0xF98E); V3.Slot("4.2", 0xC3E4); V3.Slot("4.4", 0xC47C);
+            V3.Bit(0xFD50, 3, 0xFD4C, 2);
+            V3.Code(
+                0x296A2, 0x29C54, 0x296A6, 0x29C58, 0x3141E, 0x31368, 0x31422, 0x3136C, 0x3140A, 0x31354, 0x3149C, 0x313E6,
+                0x296F4, 0x29C8E, 0x3009E, 0x30082, 0x301B6, 0x3016E, 0x30ED2, 0x30E1E, 0x314E4, 0x3142E);
+
+            V4 = new Platform();
+            V4.Name = "074906018AL (EDC15VM+)";
+            V4.Versions = new string[,] {
+                { "1037362439", "074906018BG" }, { "1037362443", "074906018AL" }, { "1037362445", "074906018AJ" }, { "1037362446", "074906018AK" },
+                { "1037362448", "074906018AH" }, { "1037362681", "038906012GK" } };
+            V4.DriverRanges = new int[][] { new[] { 0x2966A, 0x2968C }, new[] { 0x29690, 0x296EA }, new[] { 0x312C0, 0x3141E }, new[] { 0x31422, 0x314A0 } };
+            V4.DriverFingerprint = "facaeff8c67a46c6fc666e2dac7278a3";
+            V4.VarsFile = "fastdiag_vars_vm.txt";
+            V4.GroupCode = 0x1A000; V4.StreamCode = 0x1A280; V4.FreeEnd = 0x1A400;
+            V4.Ram(
+                0x13EA, 0x13EA, 0xC032, 0xC032, 0xC034, 0xC034, 0xC19C, 0xC19E, 0xC19E, 0xC1A0, 0xC1AE, 0xC1B0, 0xC1B8, 0xC1BA, 0xC270, 0xC272,
+                0xC296, 0xC298, 0xC4F0, 0xC4F2, 0xC57E, 0xC5A6, 0xCF5E, 0xCED2, 0xCF62, 0xCED6, 0xE3FA, 0xE3E6, 0xE3FE, 0xE3EA, 0xE3FF, 0xE3EB,
+                0xE402, 0xE3EE, 0xE4AC, 0xE498, 0xE558, 0xE544, 0xE562, 0xE54E, 0xE564, 0xE550, 0xE568, 0xE554, 0xE569, 0xE555, 0xE56B, 0xE557,
+                0xE57E, 0xE56A, 0xE57F, 0xE56B, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF954, 0xF978, 0xF976, 0xF97D, 0xF97B);
+            V4.Slot("1.3", 0xF992); V4.Slot("4.2", 0xC506); V4.Slot("4.4", 0xC5A4);
+            V4.Bit(0xFD50, 3, 0xFD50, 11);
+            V4.Code(
+                0x296A2, 0x2968C, 0x296A6, 0x29690, 0x3141E, 0x3141E, 0x31422, 0x31422, 0x3140A, 0x3140A, 0x3149C, 0x3149C,
+                0x296F4, 0x296DE, 0x3009E, 0x3009E, 0x301B6, 0x301B6, 0x30ED2, 0x30ED2, 0x314E4, 0x314E4);
+
+            V5 = new Platform();
+            V5.Name = "074906018BK (EDC15VM+)";
+            V5.Versions = new string[,] {
+                { "1037351975", "074906018BG" }, { "1037362774", "038906012FD" }, { "1037363222", "038906012EM" }, { "1037367084", "074906018BG" },
+                { "1037367887", "074906018BK" }, { "1037371961", "074906018BK" } };
+            V5.DriverRanges = new int[][] { new[] { 0x2966A, 0x2968C }, new[] { 0x29690, 0x296EA }, new[] { 0x312C0, 0x3141E }, new[] { 0x31422, 0x314A0 } };
+            V5.DriverFingerprint = "facaeff8c67a46c6fc666e2dac7278a3";
+            V5.VarsFile = "fastdiag_vars_vm.txt";
+            V5.GroupCode = 0x1A000; V5.StreamCode = 0x1A280; V5.FreeEnd = 0x1A400;
+            V5.Ram(
+                0x13EA, 0x13EA, 0xC032, 0xC032, 0xC034, 0xC034, 0xC19C, 0xC19E, 0xC19E, 0xC1A0, 0xC1AE, 0xC1B0, 0xC1B8, 0xC1BA, 0xC270, 0xC272,
+                0xC296, 0xC298, 0xC4F0, 0xC4F2, 0xC57E, 0xC5A6, 0xCF5E, 0xCED2, 0xCF62, 0xCED6, 0xE3FA, 0xE3E6, 0xE3FE, 0xE3EA, 0xE3FF, 0xE3EB,
+                0xE402, 0xE3EE, 0xE4AC, 0xE498, 0xE558, 0xE544, 0xE562, 0xE54E, 0xE564, 0xE550, 0xE568, 0xE554, 0xE569, 0xE555, 0xE56B, 0xE557,
+                0xE57E, 0xE56A, 0xE57F, 0xE56B, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF954, 0xF978, 0xF976, 0xF97D, 0xF97B);
+            V5.Slot("1.3", 0xF992); V5.Slot("4.2", 0xC506); V5.Slot("4.4", 0xC5A4);
+            V5.Bit(0xFD50, 3, 0xFD50, 11);
+            V5.Code(
+                0x296A2, 0x2968C, 0x296A6, 0x29690, 0x3141E, 0x3141E, 0x31422, 0x31422, 0x3140A, 0x3140A, 0x3149C, 0x3149C,
+                0x296F4, 0x296DE, 0x3009E, 0x3009E, 0x301B6, 0x301B6, 0x30ED2, 0x30ED2, 0x314E4, 0x314E4);
+
+            V6 = new Platform();
+            V6.Name = "038906012HA (EDC15VM+)";
+            V6.Versions = new string[,] {
+                { "1037367046", "038906012HA" }, { "1037367049", "038906012HD" }, { "1037367051", "038906012HF" }, { "1037367053", "038906012HH" },
+                { "1037367056", "038906012HL" }, { "1037371261", "038906012JJ" } };
+            V6.DriverRanges = new int[][] { new[] { 0x2A06E, 0x2A090 }, new[] { 0x2A094, 0x2A0EE }, new[] { 0x312C0, 0x3141E }, new[] { 0x31422, 0x314A0 } };
+            V6.DriverFingerprint = "119008d8df7ac5d33b22c6602bdfe248";
+            V6.VarsFile = "fastdiag_vars_vm.txt";
+            V6.GroupCode = 0x1A000; V6.StreamCode = 0x1A280; V6.FreeEnd = 0x1A400;
+            V6.Ram(
+                0x13EA, 0x13FA, 0xC032, 0xC036, 0xC034, 0xC038, 0xC19C, 0xC1A8, 0xC19E, 0xC1AA, 0xC1AE, 0xC1BA, 0xC1B8, 0xC1C4, 0xC270, 0xC27A,
+                0xC296, 0xC2A2, 0xC4F0, 0xC506, 0xC57E, 0xC5B8, 0xCF5E, 0xCEF4, 0xCF62, 0xCEF8, 0xE3FA, 0xE3E8, 0xE3FE, 0xE3EC, 0xE3FF, 0xE3ED,
+                0xE402, 0xE3F0, 0xE4AC, 0xE49A, 0xE558, 0xE546, 0xE562, 0xE550, 0xE564, 0xE552, 0xE568, 0xE556, 0xE569, 0xE557, 0xE56B, 0xE559,
+                0xE57E, 0xE56C, 0xE57F, 0xE56D, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF954, 0xF978, 0xF976, 0xF97D, 0xF97B);
+            V6.Slot("1.3", 0xF992); V6.Slot("4.2", 0xC51A); V6.Slot("4.4", 0xC5B6);
+            V6.Bit(0xFD50, 3, 0xFD52, 11);
+            V6.Code(
+                0x296A2, 0x2A090, 0x296A6, 0x2A094, 0x3141E, 0x3141E, 0x31422, 0x31422, 0x3140A, 0x3140A, 0x3149C, 0x3149C,
+                0x296F4, 0x2A0E2, 0x3009E, 0x3009E, 0x301B6, 0x301B6, 0x30ED2, 0x30ED2, 0x314E4, 0x314E4);
+
+            V7 = new Platform();
+            V7.Name = "038906012BL (EDC15VM+)";
+            V7.Versions = new string[,] {
+                { "1037352254", "038906012BL" }, { "1037352255", "038906012AH" }, { "1037352257", "038906012AJ" } };
+            V7.DriverRanges = new int[][] { new[] { 0x29C3A, 0x29C5C }, new[] { 0x29C60, 0x29CA2 }, new[] { 0x3120A, 0x31368 }, new[] { 0x3136C, 0x313EA } };
+            V7.DriverFingerprint = "e179cc74dcf8fc9a083be7504e9fe557";
+            V7.VarsFile = "fastdiag_vars_vm.txt";
+            V7.GroupCode = 0x1A000; V7.StreamCode = 0x1A280; V7.FreeEnd = 0x1A400;
+            V7.Windows = new int[] { 0x58000, 0x64000, 0x70000 };
+            V7.Ram(
+                0x13EA, 0x12D0, 0xC032, 0xC02E, 0xC034, 0xC030, 0xC19C, 0xC132, 0xC19E, 0xC134, 0xC1AE, 0xC13C, 0xC1B8, 0xC146, 0xC270, 0xC1F6,
+                0xC296, 0xC21A, 0xC4F0, 0xC3CC, 0xC57E, 0xC47E, 0xCF5E, 0xCC98, 0xCF62, 0xCC9C, 0xE3FA, 0xE384, 0xE3FE, 0xE388, 0xE3FF, 0xE389,
+                0xE402, 0xE38C, 0xE4AC, 0xE436, 0xE558, 0xE4E2, 0xE562, 0xE4EA, 0xE564, 0xE4EC, 0xE568, 0xE4F0, 0xE569, 0xE4F1, 0xE56B, 0xE4F3,
+                0xE57E, 0xE506, 0xE57F, 0xE507, 0xF944, 0xF944, 0xF94A, 0xF948, 0xF956, 0xF954, 0xF978, 0xF974, 0xF97D, 0xF979);
+            V7.Slot("1.3", 0xF98E); V7.Slot("4.2", 0xC3E4); V7.Slot("4.4", 0xC47C);
+            V7.Bit(0xFD50, 3, 0xFD4C, 2);
+            V7.Code(
+                0x296A2, 0x29C5C, 0x296A6, 0x29C60, 0x3141E, 0x31368, 0x31422, 0x3136C, 0x3140A, 0x31354, 0x3149C, 0x313E6,
+                0x296F4, 0x29C96, 0x3009E, 0x30082, 0x301B6, 0x3016E, 0x30ED2, 0x30E1E, 0x314E4, 0x3142E);
+            Platforms = new Platform[] { EP, LA, KE, HQ, EA, DS, FC, AF, CJ, AR, V1, V2, V3, V4, V5, V6, V7 };
         }
 
         /// <summary>Codeblock DPP0 windows (file) of pages 34 / 38 / 3C; the leading page is window - 0x4000.</summary>
@@ -401,7 +572,8 @@ namespace VAGSuite
                 + "FE, FG, FP, GQ...), the 038906019LA family (LA, KG, KJ, LC, LJ, LM, MS, NA..NT, PA, PB, 045906019B*, CA), the 038906019KE family "
                 + "(KE, KH, KB, KP, BH, LA SW 1037366587), the 038906019HQ family (HQ, HR, HT, AG, FS, JM) and, for the fast diag only, "
                 + "the 1.9 TDI 038906019 EA (EA, EB, DF, BM, EK, EM, FJ), DS (DS, DT, CK, BS, EH, BN), FC (FC, EF, CG, LQ), AF, "
-                + "CJ (CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET) and AR SW 1037352270 families, see the docs");
+                + "CJ (CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET) and AR SW 1037352270 families, and EDC15VM+ 038906012 / 074906018 "
+                + "programs (see the docs)");
         }
 
         /// <summary>Of(file), or null instead of the exception.</summary>

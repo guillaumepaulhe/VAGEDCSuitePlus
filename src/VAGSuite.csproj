@@ -197,6 +197,10 @@
       <Link>fastdiag_vars.txt</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="KLine\fastdiag_vars_vm.txt">
+      <Link>fastdiag_vars_vm.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="hidden_maps_default.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

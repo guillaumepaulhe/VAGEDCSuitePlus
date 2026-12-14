@@ -405,11 +405,22 @@ namespace VAGSuite
         /// used to build the patch (fastdiag_vars.txt). Looked for in the LiveLogger "FastVars" setting,
         /// then next to the exe, else asked for. Null when cancelled or invalid.
         /// </summary>
-        internal static FastGroup LoadFastGroup(IWin32Window owner)
+        internal static FastGroup LoadFastGroup(IWin32Window owner) { return LoadFastGroup(owner, "fastdiag_vars.txt", null); }
+
+        /// <summary>
+        /// As LoadFastGroup(owner), for patching a program: the saved file is used only when fits accepts it, else
+        /// defaultName next to the exe (e.g. fastdiag_vars_vm.txt for the EDC15VM+), else the user picks a file.
+        /// </summary>
+        internal static FastGroup LoadFastGroup(IWin32Window owner, string defaultName, Predicate<FastGroup> fits)
         {
             string path = LiveSetting("FastVars", "");
+            if (path.Length > 0 && File.Exists(path) && fits != null)
+            {
+                try { if (!fits(FastGroup.Load(path))) path = ""; }
+                catch (Exception) { path = ""; }
+            }
             if (path.Length == 0 || !File.Exists(path))
-                path = Path.Combine(Application.StartupPath, "fastdiag_vars.txt");
+                path = Path.Combine(Application.StartupPath, defaultName);
             if (!File.Exists(path))
             {
                 using (OpenFileDialog dlg = new OpenFileDialog())

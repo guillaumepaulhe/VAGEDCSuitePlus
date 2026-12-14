@@ -721,10 +721,7 @@ namespace VAGSuite
             else
             {
                 res = chks.tdi41v2_checksum_search(allBytes, (uint)allBytes.Length, false);
-                // 038906019CJ / AR families: V4.1v2 verifies every original, but a fast diag patch changes most of the 7 sums,
-                // which the search takes for another type. The family fixes the type: correct them.
-                if (res == ChecksumResult.ChecksumTypeError && family != null && family.Checksum == ChecksumType.VAG_EDC15P_V41V2)
-                    res = ChecksumResult.ChecksumFail;
+                res = V41V2OfKnownProgram(res, family);
             }
             result.NumberChecksumsTotal = chks.ChecksumsFound;
             result.NumberChecksumsFail = chks.ChecksumsIncorrect;
@@ -784,6 +781,16 @@ namespace VAGSuite
             return res;
         }
 
+        /// <summary>
+        /// V4.1v2 (chosen by its header at 0x58008) on a program Edc15pFamily knows: the type is certain (it verifies every
+        /// original of these programs), but the fast diag patch changes most of the sums, which the search reports as another
+        /// type. Then correct them (Fail) instead of giving up on an unknown type.
+        /// </summary>
+        static ChecksumResult V41V2OfKnownProgram(ChecksumResult res, Edc15pFamily.Platform family)
+        {
+            return res == ChecksumResult.ChecksumTypeError && family != null ? ChecksumResult.ChecksumFail : res;
+        }
+
         private ChecksumResult CalculateEDC15VMChecksum(string filename, byte[] allBytes, bool verifyOnly, out ChecksumResultDetails result)
         {
             ChecksumResult res = new ChecksumResult();
@@ -813,6 +820,7 @@ namespace VAGSuite
             else
             {
                 res = chks.tdi41v2_checksum_search(allBytes, (uint)allBytes.Length, false);
+                res = V41V2OfKnownProgram(res, Edc15pFamily.TryOf(allBytes));
             }
             result.NumberChecksumsTotal = chks.ChecksumsFound;
             result.NumberChecksumsFail = chks.ChecksumsIncorrect;

@@ -1,0 +1,19 @@
+# VAGEDCSuite+ : fast group 96 for the EDC15VM+ programs (VE pump: 038906012 1.9 TDI / SDI, 074906018 2.5 TDI R5).
+# adresse(hex) w|b nom | unite | facteur offset   -- adresse = RAM du 038906019EP (traduite par le patch),
+# ou gN.S = la valeur S du bloc de mesure N du programme patche (sa propre table de groupes).
+# Groupe unique [96], un bloc de 26 octets. Ne pas lire 96 avec VCDS sur un ECU patche.
+# Echelles : tables de groupes des 7 programmes EDC15VM+ (identiques), chaine de fast_scaling.py. Non teste au banc ni en voiture.
+[96]
+F94A w g1.1 type0x01 id0x0F10 | /min | 1.008 0   # k=480 off=0
+F944 w g1.2 type0x27 id0x0F80 | mg/str | 0.0099609375 0   # a=51 k=500 (EP a=70)
+g1.3 w g1.3 type0x15 id0x0F20 | V | 0.001244 0   # a=20 k=622 ; formule 0x15 = 0.001*a*b V [HYPOTHESE], tension du piston de dosage ?
+C19E w g1.4 type0x05 id0x0F00 | degC | 0.1008 -274.5   # k=1120 off=-205
+C1B8 w g2.2 type0x21 id0x0F60 | % | 0.01 0   # k=255 off=0
+g4.2 w g4.2 type0x1B id0x0F52 | deg | 0.01012 0   # a=22 k=460 off=128 ; formule 0x1B = 0.01*a*(b-128) [HYPOTHESE, signe non verifie], debut d'injection reel ?
+g4.4 w g4.4 type0x17 id0x0ED3 | % | 0.0099609375 0   # a=102 k=250 ; rapport cyclique (N108 ?)
+C270 w g6.1 type0x07 id0x0F08 | km/h | 0.01 0   # k=100 off=0
+C1AE w g7.1 type0x05 id0x0F02 | degC | 0.1008 -274.5   # k=1120 off=-205
+C19C w g7.3 type0x05 id0x0F01 | degC | 0.1008 -274.5   # k=1120 off=-205
+C034 w g11.2 type0x12 id0x0F42 | mbar | 0.9996 0   # k=980 off=0
+C032 w g11.3 type0x12 id0x0F40 | mbar | 0.9996 0   # k=980 off=0 (EP type 0x08)
+C57E w g11.4 type0x17 id0x0ED1 | % | 0.0099609375 0   # k=250 off=0

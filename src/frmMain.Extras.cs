@@ -69,7 +69,7 @@ namespace VAGSuite
 
             BarButtonItem fastDiag = new BarButtonItem();
             fastDiag.Caption = "Fast diag patch";
-            fastDiag.Hint = "038906019EP family (45 software versions: EP, HJ, HK, HH, AT, FE, FG, FP, GQ...) 038906019LA family (36 versions: LA, KG, KJ, LC, LJ, NA..NT, 045906019B*...), 038906019KE family (7: KE, KH, KB, KP, BH...) 038906019HQ family (7: HQ, HR, HT, AG, FS, JM) and the 1.9 TDI families EA (EA, EB, DF, BM, EK, EM, FJ), DS (DS, DT, CK, BS, EH, BN), FC (FC, EF, CG, LQ), AF, CJ (CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET) and AR; only the EP family is car-tested: adds the fast measuring group 96 (raw RAM block for the live logger) and shortens the KW1281 byte timing (3.4 -> 8 groups/s).";
+            fastDiag.Hint = "038906019EP family (45 software versions: EP, HJ, HK, HH, AT, FE, FG, FP, GQ...) 038906019LA family (36 versions: LA, KG, KJ, LC, LJ, NA..NT, 045906019B*...), 038906019KE family (7: KE, KH, KB, KP, BH...) 038906019HQ family (7: HQ, HR, HT, AG, FS, JM) and the 1.9 TDI families EA (EA, EB, DF, BM, EK, EM, FJ), DS (DS, DT, CK, BS, EH, BN), FC (FC, EF, CG, LQ), AF, CJ (CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET) and AR, and the EDC15VM+ 038906012 / 074906018 programs (fastdiag_vars_vm.txt); only the EP family is car-tested: adds the fast measuring group 96 (raw RAM block for the live logger) and shortens the KW1281 byte timing (3.4 -> 8 groups/s).";
             fastDiag.Id = ribbonControl1.MaxItemId++;
             ribbonControl1.Items.Add(fastDiag);
             rbnPageGroupTools.ItemLinks.Add(fastDiag);
@@ -128,7 +128,7 @@ namespace VAGSuite
             }
             System.Windows.Forms.DialogResult mode = System.Windows.Forms.MessageBox.Show(this,
                 "Firmware: " + Edc15pFamily.Label(before) + " — compatible.\n\n"
-                + "Also add the fast group 96 (RAM values of fastdiag_vars.txt, which the live logger also needs)?\n\n"
+                + "Also add the fast group 96 (RAM values of " + Edc15pFamily.Of(before).VarsFile + ", which the live logger also needs)?\n\n"
                 + "Yes: fast group + faster K-line timing.\n"
                 + "No: faster K-line timing only (6 calibration bytes, no code added): about 8 groups/s with any group.",
                 title, System.Windows.Forms.MessageBoxButtons.YesNoCancel, System.Windows.Forms.MessageBoxIcon.Question);
@@ -137,7 +137,8 @@ namespace VAGSuite
             bool continuous = false;
             if (mode == System.Windows.Forms.DialogResult.Yes)
             {
-                vars = frmLogViewer.LoadFastGroup(this);
+                Edc15pFamily.Platform platform = Edc15pFamily.Of(before);
+                vars = frmLogViewer.LoadFastGroup(this, platform.VarsFile, delegate(KLine.FastGroup g) { return FastDiagPatch.Fits(g, platform); });
                 if (vars == null) return;
                 System.Windows.Forms.DialogResult cont = System.Windows.Forms.MessageBox.Show(this,
                     "Continuous fast groups (option 3)?\n\n"

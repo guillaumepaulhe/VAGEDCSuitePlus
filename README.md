@@ -21,7 +21,7 @@ ECU read / write.
 ## Compatible firmware
 
 The fast diag patch checks the software number and the KW1281 driver code before patching; the popup
-tells you whether the open file is compatible. Supported program families (≈ 137 software versions):
+tells you whether the open file is compatible. Supported program families (≈ 205 software versions):
 
 | Family | Versions | Part numbers (examples) | Car-tested |
 |---|---|---|---|
@@ -36,7 +36,11 @@ tells you whether the open file is compatible. Supported program families (≈ 1
 | **038906019CJ** | 17 | CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET (older programs, codeblocks at 0x58000) | not yet |
 | **038906019AR** | 1 | AR (SW 1037352270) | not yet |
 
-The other 1.2 / 1.4 TDI programs (045906019 A*, D, K, S, T, L, M…) and the SDI ones (038906012…) are not supported.
+| **EDC15VM+** (VE pump) | 68 | 038906012 (1.9 TDI / SDI: A, AB, AH, AJ, AT, B, BB, BL, BM, BN, C, CA, CT, F, FA, FB, FK, H, HA, HF, JJ, K, L, M, Q, S, T…), 074906018 (T4 2.5 TDI: AH, AJ, AK, AL, BG, BK, M, N…) | not yet |
+
+The EDC15VM+ programs read other values in blocks 1.3, 4.2 and 4.4 than the PD ones: their fast group comes from
+`fastdiag_vars_vm.txt` (the patch picks it). The Audi V6 2.5 TDI (EDC15VM+, 4B / 8E / 4Z7907401) and the other
+1.2 / 1.4 TDI programs (045906019 A*, D, K, S, T, L, M…) are not supported.
 
 Other software is refused with a message. The exact SW-number list is in `Edc15pFamily.cs`.
 
@@ -74,7 +78,7 @@ compatibility first. Not included (full suite only): Multimap / Rolling launch, 
 
 1. **Open** your ECU `.bin` (read it first with *Tools → ECU read / write*, or use a known-good dump).
 2. *Tools → **Fast diag patch*** → the popup confirms the firmware is compatible. Yes = fast group 96
-   + faster timing. Keep `fastdiag_vars.txt` (the live logger decodes the block with it).
+   + faster timing. Keep `fastdiag_vars.txt` (`fastdiag_vars_vm.txt` for an EDC15VM+): the live logger decodes the block with it.
 3. The suite corrects the checksums. **Keep the original `.bin`.** Flash the patched file
    (*ECU read / write*). Test engine-off first.
 4. *Tools → **Log viewer / live*** → put `96` in Groups, press **Live**.

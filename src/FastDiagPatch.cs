@@ -227,11 +227,11 @@ namespace VAGSuite
                     int off = 3;
                     foreach (FastGroup.Var v in vars.VarsOf(groups[i]))
                     {
-                        if (v.Address < 0xC000 || v.Address > 0xFDFF) throw new ArgumentException("0x" + v.Address.ToString("X4") + " is outside RAM 0xC000-0xFDFF");
-                        int va = P.R(v.Address);
+                        int va = v.Slot != null ? P.SlotRam(v.Slot) : P.R(v.Address);
+                        if (va < 0xC000 || va > 0xFDFF) throw new ArgumentException("0x" + va.ToString("X4") + " is outside RAM 0xC000-0xFDFF");
                         if (v.Word)
                         {
-                            if ((v.Address & 1) != 0) throw new ArgumentException("word 0x" + v.Address.ToString("X4") + " is odd (C166 trap)");
+                            if ((va & 1) != 0) throw new ArgumentException("word 0x" + va.ToString("X4") + " is odd (C166 trap)");
                             c.AddRange(new byte[] { 0xF2, 0xF4, (byte)va, (byte)(va >> 8) });   // MOV R4,addr
                             c.AddRange(new byte[] { 0xE4, 0x85, (byte)off, 0x00 });                           // MOVB [R5+#off],RL4
                             c.AddRange(new byte[] { 0xE4, 0x95, (byte)(off + 1), 0x00 });                     // MOVB [R5+#off+1],RH4
@@ -378,6 +378,13 @@ namespace VAGSuite
                 c[jSynth + 1] = Rel(jSynth, restore);
             }
             return c.ToArray();
+        }
+
+        /// <summary>Whether every variable of vars has a RAM address in the program of platform P (and the routine assembles).</summary>
+        public static bool Fits(FastGroup vars, Edc15pFamily.Platform P)
+        {
+            try { Assemble(vars, P); return true; }
+            catch (ArgumentException) { return false; }
         }
 
         static byte Rel(int at, int target)

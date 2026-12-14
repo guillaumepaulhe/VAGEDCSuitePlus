@@ -618,7 +618,10 @@ namespace VAGSuite.KLine
         public class Var
         {
             public byte Group;
+            /// <summary>RAM address in the 038906019EP program (the patch translates it), or 0 when Slot is set.</summary>
             public ushort Address;
+            /// <summary>"4.2" for a variable written "g4.2": the RAM of measuring block 4 value 2 in the patched program.</summary>
+            public string Slot;
             public bool Word;
             public string Name, Unit;
             public double Factor = 1, Offset = 0;
@@ -682,18 +685,20 @@ namespace VAGSuite.KLine
                         throw new FormatException(path + " line " + lineNo + ": expected \"| unit | factor offset\"");
                 }
                 string[] p = line.Split(new char[] { ' ', '	' }, StringSplitOptions.RemoveEmptyEntries);
-                ushort addr;
+                ushort addr = 0;
                 string kind = p.Length > 1 ? p[1].ToLowerInvariant() : "";
-                if (p.Length < 2 || !ushort.TryParse(p[0], System.Globalization.NumberStyles.HexNumber, null, out addr)
+                System.Text.RegularExpressions.Match slot = System.Text.RegularExpressions.Regex.Match(p.Length > 0 ? p[0] : "", @"^[gG]([1-9][0-9]{0,2})\.([1-4])$");
+                if (p.Length < 2 || (!slot.Success && !ushort.TryParse(p[0], System.Globalization.NumberStyles.HexNumber, null, out addr))
                     || (kind != "w" && kind != "b"))
-                    throw new FormatException(path + " line " + lineNo + ": expected \"ADDR w|b name\"");
+                    throw new FormatException(path + " line " + lineNo + ": expected \"ADDR w|b name\" or \"gN.S w|b name\"");
                 if (current < 0) { current = DefaultNumber; g.Numbers.Add(DefaultNumber); }
                 var v = new Var();
                 v.Group = (byte)current;
                 v.Address = addr;
+                if (slot.Success) v.Slot = slot.Groups[1].Value + "." + slot.Groups[2].Value;
                 v.Word = kind == "w";
                 v.Name = current.ToString("000") + "." + (g.VarsOf(v.Group).Count + 1) + " "
-                    + (p.Length > 2 ? string.Join(" ", p, 2, p.Length - 2) : addr.ToString("X4"));
+                    + (p.Length > 2 ? string.Join(" ", p, 2, p.Length - 2) : slot.Success ? p[0] : addr.ToString("X4"));
                 v.Unit = unit;
                 v.Factor = factor;
                 v.Offset = offset;
