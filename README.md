@@ -21,7 +21,7 @@ ECU read / write.
 ## Compatible firmware
 
 The fast diag patch checks the software number and the KW1281 driver code before patching; the popup
-tells you whether the open file is compatible. Supported program families (≈ 95 software versions):
+tells you whether the open file is compatible. Supported program families (≈ 137 software versions):
 
 | Family | Versions | Part numbers (examples) | Car-tested |
 |---|---|---|---|
@@ -29,6 +29,14 @@ tells you whether the open file is compatible. Supported program families (≈ 9
 | **038906019LA** | 36 | LA, KG, KJ, LC, LJ, LM, MS, NA–NT, PA, PB, 045906019B*, CA | not yet |
 | **038906019KE** | 7 | KE, KH, KB, KP, BH, LA (SW 1037366587) | not yet |
 | **038906019HQ** | 7 | HQ, HR, HT, AG, FS, JM (1.9 TDI) | not yet |
+| **038906019EA** | 7 | EA, EB, DF, BM, EK, EM, FJ (1.9 TDI) | not yet |
+| **038906019DS** | 9 | DS, DT, CK, BS, EH, BN | not yet |
+| **038906019FC** | 6 | FC, EF, CG, LQ | not yet |
+| **038906019AF** | 2 | AF | not yet |
+| **038906019CJ** | 17 | CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET (older programs, codeblocks at 0x58000) | not yet |
+| **038906019AR** | 1 | AR (SW 1037352270) | not yet |
+
+The other 1.2 / 1.4 TDI programs (045906019 A*, D, K, S, T, L, M…) and the SDI ones (038906012…) are not supported.
 
 Other software is refused with a message. The exact SW-number list is in `Edc15pFamily.cs`.
 

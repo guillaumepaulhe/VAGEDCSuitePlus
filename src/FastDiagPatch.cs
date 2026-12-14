@@ -26,10 +26,9 @@ namespace VAGSuite
     public static class FastDiagPatch
     {
         public const int Base = 0x080000;
-        // EP offsets; Edc15pFamily.Platform translates them (P.C / P.R) for the LA, KE and HQ families.
+        // EP offsets; Edc15pFamily.Platform translates them (P.C / P.R) for the other families.
         public const int HookOffset = 0x296A2;
-        public const int CodeOffset = 0x49D40;            // EP; Platform.GroupCode per program
-        const int FreeEnd = 0x4BFFA;                       // end of the 0xC3 filler run (exclusive)
+        public const int CodeOffset = 0x49D40;            // EP; Platform.GroupCode / StreamCode / FreeEnd per program
         static readonly byte[] HookOriginal = { 0x47, 0xFC, 0x7D, 0x00 };   // CMPB RL6,#0x7D
         // KW1281 timing table of each codeblock: [CB+0x13EA] (EP; P.R(0x13EA) = 0x140A in the LA), 0x30B0 in the EP.
         const int ByteWait = 6, BlockWait = 10;            // table offsets: +6 = 8 ms, +0x0A = 24 ms
@@ -38,7 +37,6 @@ namespace VAGSuite
         // answer block of a fast group goes out one byte per 2 ms tick without waiting for the tester's
         // complements. Hook on the TX state 5 entry (MOV R2,0x13EA) of the KW1281 driver.
         public const int StreamHookOffset = 0x3141E;     // phys 0x0B141E
-        public const int StreamCodeOffset = 0x4BF00;     // phys 0x0CBF00, C3 filler
         static byte[] StreamHookOriginal(Edc15pFamily.Platform P) { return Op(0xF2, 0xF2, P.R(0x13EA)); }   // MOV R2,0x13EA
         const byte StreamWait = 32;                      // option 2: S0TBIR polls before giving up the 2nd byte
 
@@ -65,14 +63,14 @@ namespace VAGSuite
             var changes = new List<Change>();
             if (vars != null)
             {
-                int hook = P.C(HookOffset), codeOffset = P.GroupCode, streamHook = P.C(StreamHookOffset), streamCode = P.C(StreamCodeOffset);
+                int hook = P.C(HookOffset), codeOffset = P.GroupCode, streamHook = P.C(StreamHookOffset), streamCode = P.StreamCode;
                 byte[] hookNew = JmpsTo(codeOffset);
                 if (Same(file, hook, hookNew))
                     throw new ArgumentException("the fast diag hook is already in this file");
                 if (!Same(file, hook, HookOriginal))
                     throw new ArgumentException("unexpected bytes at the hook 0x" + hook.ToString("X5") + ": not the original software");
                 byte[] code = Assemble(vars, P);
-                if (codeOffset + code.Length > FreeEnd) throw new ArgumentException("routine too long");
+                if (codeOffset + code.Length > P.FreeEnd) throw new ArgumentException("routine too long");
                 for (int i = 0; i < code.Length; i++)
                     if (file[codeOffset + i] != 0xC3) throw new ArgumentException("the routine area 0x" + codeOffset.ToString("X5") + " is not free (0xC3) filler");
                 changes.Add(Make(file, "fast diag hook (groups " + GroupList(vars) + ")", hook, hookNew));
@@ -87,7 +85,7 @@ namespace VAGSuite
                 changes.Add(Make(file, "fast group streaming hook (KW1281 TX state 5)", streamHook, JmpsTo(streamCode)));
                 changes.Add(Make(file, "fast group streaming routine (no complement wait for groups " + GroupList(vars) + ")"
                     + (continuous ? ", continuous" : ""), streamCode, stream));
-                if (streamCode + stream.Length > FreeEnd) throw new ArgumentException("stream routine too long");
+                if (streamCode + stream.Length > P.FreeEnd) throw new ArgumentException("stream routine too long");
             }
 
             int cb = 1;
@@ -102,18 +100,19 @@ namespace VAGSuite
             return changes;
         }
 
-        /// <summary>The KW1281 timing table of each codeblock window ([CB + P.R(0x13EA)]: 0x30B0 in the EP, 0x31EE in the LA),
-        /// -1 for an unused (0xC3) codeblock; ArgumentException when a table does not start with 200, 18.</summary>
+        /// <summary>The KW1281 timing table of each codeblock window P.Windows ([CB + P.R(0x13EA)], a DPP0/DPP1 address: 0x30B0 in
+        /// the EP, 0x31EE in the LA, 0x6B28 in the CJ), -1 for an unused (0xC3) window; ArgumentException when a table does not
+        /// start with 200, 18.</summary>
         static int[] TableOffsets(byte[] file, Edc15pFamily.Platform P)
         {
-            int[] r = new int[Edc15pFamily.Windows.Length];
+            int[] r = new int[P.Windows.Length];
             for (int i = 0; i < r.Length; i++)
             {
-                int w = Edc15pFamily.Windows[i];
+                int w = P.Windows[i];
                 int ptr = Word(file, w + P.R(0x13EA));
-                if (Edc15pFamily.Empty(file, w) && ptr == 0xC3C3) { r[i] = -1; continue; }
-                int t = w + (ptr & 0x3FFF);
-                if (ptr >= 0x4000 || Word(file, t) != 200 || Word(file, t + 2) != 18)
+                if (ptr == 0xC3C3 && Filler(file, w, 0x100)) { r[i] = -1; continue; }
+                int t = w + ptr;
+                if (ptr >= 0x8000 || Word(file, t) != 200 || Word(file, t + 2) != 18)
                     throw new ArgumentException("KW1281 timing table not found at 0x" + t.ToString("X5"));
                 r[i] = t;
             }
@@ -137,11 +136,11 @@ namespace VAGSuite
 
             var changes = new List<Change>();
             RestoreHook(file, changes, "fast diag hook", P.C(HookOffset), HookOriginal, codeOffset);
-            RestoreHook(file, changes, "fast group streaming hook (KW1281 TX state 5)", P.C(StreamHookOffset), StreamHookOriginal(P), P.C(StreamCodeOffset));
+            RestoreHook(file, changes, "fast group streaming hook (KW1281 TX state 5)", P.C(StreamHookOffset), StreamHookOriginal(P), P.StreamCode);
 
             // Both routines live in the 0xC3 filler [GroupCode, FreeEnd) of the original (checked on the ORI).
             int first = -1, last = -1;
-            for (int i = codeOffset; i < FreeEnd; i++)
+            for (int i = codeOffset; i < P.FreeEnd; i++)
                 if (file[i] != 0xC3) { if (first < 0) first = i; last = i; }
             if (first >= 0)
             {
@@ -428,6 +427,12 @@ namespace VAGSuite
         static byte[] Op(int op, int reg, int word) { return new byte[] { (byte)op, (byte)reg, (byte)word, (byte)(word >> 8) }; }
 
         static int Word(byte[] f, int o) { return f[o] | (f[o + 1] << 8); }
+
+        static bool Filler(byte[] f, int o, int n)
+        {
+            for (int i = 0; i < n; i++) if (f[o + i] != 0xC3) return false;
+            return true;
+        }
 
         static bool Same(byte[] f, int o, byte[] b)
         {

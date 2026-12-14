@@ -69,7 +69,7 @@ namespace VAGSuite
 
             BarButtonItem fastDiag = new BarButtonItem();
             fastDiag.Caption = "Fast diag patch";
-            fastDiag.Hint = "038906019EP family (45 software versions: EP, HJ, HK, HH, AT, FE, FG, FP, GQ...) 038906019LA family (36 versions: LA, KG, KJ, LC, LJ, NA..NT, 045906019B*...), 038906019KE family (7: KE, KH, KB, KP, BH...) and 038906019HQ family (7: HQ, HR, HT, AG, FS, JM); LA / KE / HQ not car-tested: adds the fast measuring group 96 (raw RAM block for the live logger) and shortens the KW1281 byte timing (3.4 -> 8 groups/s).";
+            fastDiag.Hint = "038906019EP family (45 software versions: EP, HJ, HK, HH, AT, FE, FG, FP, GQ...) 038906019LA family (36 versions: LA, KG, KJ, LC, LJ, NA..NT, 045906019B*...), 038906019KE family (7: KE, KH, KB, KP, BH...) 038906019HQ family (7: HQ, HR, HT, AG, FS, JM) and the 1.9 TDI families EA (EA, EB, DF, BM, EK, EM, FJ), DS (DS, DT, CK, BS, EH, BN), FC (FC, EF, CG, LQ), AF, CJ (CJ, AJ, AQ, AR, BK, CC, CD, CL, AB, J, ET) and AR; only the EP family is car-tested: adds the fast measuring group 96 (raw RAM block for the live logger) and shortens the KW1281 byte timing (3.4 -> 8 groups/s).";
             fastDiag.Id = ribbonControl1.MaxItemId++;
             ribbonControl1.Items.Add(fastDiag);
             rbnPageGroupTools.ItemLinks.Add(fastDiag);

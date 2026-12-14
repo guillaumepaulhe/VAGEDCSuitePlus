@@ -708,7 +708,7 @@ namespace VAGSuite
             //allBytes = reverseEndian(allBytes);
             EDC15P_checksum chks = new EDC15P_checksum();
             Edc15pFamily.Platform family = Edc15pFamily.TryOf(allBytes);
-            if (family != null && family.Checksum2002)
+            if (family != null && family.Checksum == ChecksumType.VAG_EDC15P_V41_2002)
             {
                 // 038906019LA / KE / HQ families: V4.1 2002 type. V4.1 can report a mere "fail" on them (1 codeblock files,
                 // e.g. KP SW 1037366912, PB SW 1037378317) and would then write wrong checksums.
@@ -721,6 +721,10 @@ namespace VAGSuite
             else
             {
                 res = chks.tdi41v2_checksum_search(allBytes, (uint)allBytes.Length, false);
+                // 038906019CJ / AR families: V4.1v2 verifies every original, but a fast diag patch changes most of the 7 sums,
+                // which the search takes for another type. The family fixes the type: correct them.
+                if (res == ChecksumResult.ChecksumTypeError && family != null && family.Checksum == ChecksumType.VAG_EDC15P_V41V2)
+                    res = ChecksumResult.ChecksumFail;
             }
             result.NumberChecksumsTotal = chks.ChecksumsFound;
             result.NumberChecksumsFail = chks.ChecksumsIncorrect;
